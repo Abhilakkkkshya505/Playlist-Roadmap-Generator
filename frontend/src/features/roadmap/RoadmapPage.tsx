@@ -1,0 +1,281 @@
+import { useMemo, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { useAppStore } from '../../app/store'
+import { computeSchedule } from '../../domain/scheduler'
+
+const HOURS_OPTIONS = [1, 2, 3, 4, 5, 6]
+const SPEED_OPTIONS = [1, 1.25, 1.5, 1.75, 2]
+
+export function RoadmapPage() {
+  const { id } = useParams<{ id: string }>()
+  const {
+    roadmaps,
+    toggleVideo,
+    toggleTask,
+    toggleSkip,
+    setPracticeMinutes,
+    updateSettings,
+  } = useAppStore()
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState<'all' | 'remaining' | 'completed' | 'skipped'>('all')
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
+
+  const record = roadmaps.find((r) => r.roadmap.id === id)
+  const todayIso = new Date().toISOString().slice(0, 10)
+
+  const schedule = useMemo(() => {
+    if (!record) return null
+    return computeSchedule(record.roadmap, record.progress, record.settings, todayIso)
+  }, [record, todayIso])
+
+  if (!record || !schedule) {
+    return <div className="py-12 text-center text-sm text-[var(--muted)]">Roadmap not found.</div>
+  }
+
+  const { roadmap, progress, settings } = record
+  const nextEntry = schedule.today?.entries[0] ?? schedule.days[0]?.entries[0]
+  const nextItem = nextEntry ? roadmap.items.find((i) => i.id === nextEntry.itemId) : null
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6 pb-16">
+      <header className="space-y-3">
+        <div className="text-xs text-[var(--muted)]">
+          From <strong className="text-[var(--ink)]">{roadmap.title}</strong> · {roadmap.channel}
+        </div>
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          Finish in {schedule.remainingDays} {schedule.remainingDays === 1 ? 'day' : 'days'}
+        </h1>
+        <div className="flex flex-wrap gap-4 text-xs text-[var(--muted)]">
+          <span>{schedule.completionPercentage}% complete</span>
+          <span>{Math.round(schedule.remainingMinutes / 60)}h {schedule.remainingMinutes % 60}m left</span>
+          <span>Finish: {schedule.completionDateIso}</span>
+          <span>Streak: {schedule.streakDays}d</span>
+        </div>
+
+        {/* Phase bar */}
+        <div className="grid gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5" style={{ gridTemplateColumns: `repeat(${roadmap.phases.length}, minmax(0, 1fr))` }}>
+          {roadmap.phases.map((p) => {
+            const isCurrent = p.id === schedule.currentPhaseId
+            const allDone = p.itemIds.every((iid) => progress[iid]?.videoCompletedAt || progress[iid]?.skipped)
+            return (
+              <div
+                key={p.id}
+                title={p.name}
+                className={`flex h-7 items-center rounded-md px-2 text-xs font-bold ${
+                  allDone
+                    ? 'bg-[var(--accent)] text-white'
+                    : isCurrent
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'bg-[var(--bg)] text-[var(--muted)]'
+                }`}
+              >
+                {p.order}
+              </div>
+            )
+          })}
+        </div>
+      </header>
+
+      {nextItem && (
+        <section className="flex flex-col justify-between gap-4 rounded-xl bg-slate-900 p-5 text-white sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <div className="text-xs text-slate-400">Up next</div>
+            <div className="font-semibold">{nextItem.title}</div>
+          </div>
+          <a
+            href={nextItem.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-amber-400 px-4 text-xs font-bold text-slate-950"
+          >
+            Watch on YouTube
+          </a>
+        </section>
+      )}
+
+      {/* Controls */}
+      <section className="flex flex-wrap items-center gap-4">
+        <div className="space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Hours a day</div>
+          <div className="flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
+            {HOURS_OPTIONS.map((h) => (
+              <button
+                key={h}
+                onClick={() => updateSettings(roadmap.id, { hoursPerDay: h })}
+                className={`min-h-[36px] rounded-md px-2.5 text-xs font-semibold ${
+                  settings.hoursPerDay === h ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)]'
+                }`}
+              >
+                {h}h
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">Playback speed</div>
+          <div className="flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
+            {SPEED_OPTIONS.map((sp) => (
+              <button
+                key={sp}
+                onClick={() => updateSettings(roadmap.id, { playbackSpeed: sp })}
+                className={`min-h-[36px] rounded-md px-2.5 text-xs font-semibold ${
+                  settings.playbackSpeed === sp ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)]'
+                }`}
+              >
+                {sp}×
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Day-by-day plan */}
+      <section className="space-y-3">
+        <h2 className="text-sm font-bold">Day-by-day plan</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {schedule.days.slice(0, 6).map((day) => (
+            <div
+              key={day.dayNumber}
+              className={`rounded-xl border bg-[var(--surface)] p-4 ${
+                day.dateIso === todayIso ? 'border-2 border-[var(--accent)]' : 'border-[var(--border)]'
+              }`}
+            >
+              <div className="mb-2 flex justify-between text-xs font-bold">
+                <span>{day.dateIso === todayIso ? `Today · Day ${day.dayNumber}` : `Day ${day.dayNumber}`}</span>
+                <span className="text-[var(--muted)]">{day.totalMinutes}m</span>
+              </div>
+              <ul className="space-y-1.5 text-xs">
+                {day.entries.map((entry, idx) => (
+                  <li key={`${entry.itemId}-${idx}`} className="flex justify-between gap-2">
+                    <span className="truncate">{entry.title}</span>
+                    <span className="shrink-0 text-[var(--muted)]">{entry.videoMinutes + entry.practiceMinutes}m</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Phases & Items */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-bold">Every video, by phase</h2>
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search videos..."
+              className="min-h-[38px] rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs"
+            />
+            {(['all', 'remaining', 'completed', 'skipped'] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`min-h-[38px] rounded-lg border px-3 text-xs font-medium capitalize ${
+                  filter === f
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {roadmap.phases.map((phase) => {
+          const isCollapsed = collapsed[phase.id] ?? false
+          const phaseItems = phase.itemIds
+            .map((iid) => roadmap.items.find((it) => it.id === iid))
+            .filter((it): it is NonNullable<typeof it> => Boolean(it))
+            .filter((it) => {
+              if (search && !it.title.toLowerCase().includes(search.toLowerCase())) return false
+              const p = progress[it.id] ?? {}
+              if (filter === 'skipped') return Boolean(p.skipped)
+              if (filter === 'completed') return Boolean(p.videoCompletedAt)
+              if (filter === 'remaining') return !p.videoCompletedAt && !p.skipped
+              return true
+            })
+
+          return (
+            <div key={phase.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+              <button
+                onClick={() => setCollapsed((c) => ({ ...c, [phase.id]: !isCollapsed }))}
+                className="flex w-full items-center justify-between p-4 text-left"
+              >
+                <div>
+                  <div className="text-sm font-bold">{phase.order}. {phase.name}</div>
+                  <div className="text-xs text-[var(--muted)]">{phase.summary}</div>
+                </div>
+                <span className="text-xs text-[var(--muted)]">{isCollapsed ? 'Expand' : 'Collapse'}</span>
+              </button>
+
+              {!isCollapsed && (
+                <div className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
+                  {phaseItems.map((item) => {
+                    const p = progress[item.id] ?? {}
+                    const minsAtSpeed = Math.max(1, Math.round(item.durationSeconds / 60 / settings.playbackSpeed))
+                    return (
+                      <div key={item.id} className={`space-y-2 p-4 ${p.skipped ? 'opacity-50' : ''}`}>
+                        <div className="flex items-start justify-between gap-3">
+                          <label className="flex cursor-pointer items-start gap-2.5 text-sm font-semibold">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(p.videoCompletedAt)}
+                              onChange={() => toggleVideo(roadmap.id, item.id)}
+                              className="mt-1 h-4 w-4"
+                            />
+                            <span>{item.position}. {item.title}</span>
+                          </label>
+                          <div className="flex shrink-0 items-center gap-2 text-xs text-[var(--muted)]">
+                            <span>{minsAtSpeed}m</span>
+                            <button
+                              onClick={() => toggleSkip(roadmap.id, item.id)}
+                              className="rounded border border-[var(--border)] px-2 py-1 hover:text-[var(--ink)]"
+                            >
+                              {p.skipped ? 'Unskip' : 'Skip'}
+                            </button>
+                          </div>
+                        </div>
+                        <p className="pl-6 text-xs text-[var(--muted)]">
+                          <span className="mr-1 rounded bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-semibold">AI</span>
+                          {item.takeaway}
+                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2 pl-6 text-xs">
+                          <label className="flex cursor-pointer items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(p.taskCompletedAt)}
+                              onChange={() => toggleTask(roadmap.id, item.id)}
+                              className="h-4 w-4"
+                            />
+                            <span>{item.practiceTask}</span>
+                          </label>
+                          <div className="flex items-center gap-1 text-[var(--muted)]">
+                            <input
+                              type="number"
+                              min={0}
+                              max={180}
+                              value={p.practiceMinutesOverride ?? item.practiceMinutes}
+                              onChange={(e) => setPracticeMinutes(roadmap.id, item.id, Number(e.target.value))}
+                              aria-label="Practice minutes"
+                              className="w-14 rounded border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 text-right text-xs"
+                            />
+                            <span>min</span>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </section>
+    </div>
+  )
+}
