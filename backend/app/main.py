@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     env: str = "development"
     cors_origins: str = "http://localhost:5173"
     ai_provider: str = "groq"
-    ai_model: str = "llama-3.3-70b-versatile"
+    ai_model: str = "openai/gpt-oss-20b"
     groq_api_key: str = ""
     max_playlist_videos: int = 300
 

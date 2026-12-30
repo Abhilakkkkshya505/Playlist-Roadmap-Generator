@@ -15,7 +15,7 @@ class AIProvider(Protocol):
 
 
 class GroqAIProvider:
-    def __init__(self, api_key: str, model: str = "llama-3.3-70b-versatile") -> None:
+    def __init__(self, api_key: str, model: str = "openai/gpt-oss-20b") -> None:
         self._api_key = api_key
         self._model = model
 
