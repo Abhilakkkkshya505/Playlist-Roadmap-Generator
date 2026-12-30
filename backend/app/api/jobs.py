@@ -104,12 +104,17 @@ def _run_job(job_id: str, extractor: PlaylistExtractor, ai: AIProvider) -> None:
         job.status = "failed"
         job.stage = "failed"
         job.error = ApiError(code=exc.code.value, message=exc.message, retryable=exc.retryable)
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
         job.status = "failed"
         job.stage = "failed"
+        msg = str(exc)
+        if "429" in msg:
+            msg = "Groq rate limit reached (429). Please wait a few seconds and try again."
+        else:
+            msg = "Failed to generate roadmap. Please try again."
         job.error = ApiError(
             code="GENERATION_FAILED",
-            message="Failed to generate roadmap. Please try again.",
+            message=msg,
             retryable=True,
         )
 

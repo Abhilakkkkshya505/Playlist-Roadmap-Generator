@@ -31,22 +31,29 @@ class GroqAIProvider:
         )
 
         start = time.monotonic()
-        with httpx.Client(timeout=45.0) as client:
-            res = client.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={"Authorization": f"Bearer {self._api_key}"},
-                json={
-                    "model": self._model,
-                    "temperature": 0.2,
-                    "response_format": {"type": "json_object"},
-                    "messages": [
-                        {"role": "system", "content": system_msg},
-                        {"role": "user", "content": prompt},
-                    ],
-                },
-            )
-            res.raise_for_status()
-            data = res.json()
+        data: dict | None = None
+        for attempt in range(3):
+            with httpx.Client(timeout=45.0) as client:
+                res = client.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {self._api_key}"},
+                    json={
+                        "model": self._model,
+                        "temperature": 0.2,
+                        "response_format": {"type": "json_object"},
+                        "messages": [
+                            {"role": "system", "content": system_msg},
+                            {"role": "user", "content": prompt},
+                        ],
+                    },
+                )
+                if res.status_code == 429 and attempt < 2:
+                    time.sleep(2 * (attempt + 1))
+                    continue
+                res.raise_for_status()
+                data = res.json()
+                break
+        assert data is not None
 
         elapsed_ms = int((time.monotonic() - start) * 1000)
         usage = data.get("usage", {})
