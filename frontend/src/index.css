@@ -1,34 +1,84 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f8fafc;
+  --bg: #f4f6fb;
   --surface: #ffffff;
-  --sidebar-bg: #f1f5f9;
+  --sidebar-bg: rgba(241, 245, 249, 0.78);
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(15, 23, 42, 0.08);
   --ink: #0f172a;
-  --muted: #64748b;
+  --muted: #475569;
   --border: #e2e8f0;
   --accent: #2563eb;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode="light"]) {
-    --bg: #0b0d12;
-    --surface: #131722;
-    --sidebar-bg: #0f1219;
-    --ink: #f1f5f9;
-    --muted: #8b95a7;
+    --bg: #070913;
+    --surface: #111626;
+    --sidebar-bg: rgba(15, 18, 28, 0.76);
+    --glass: rgba(17, 22, 38, 0.68);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --ink: #f8fafc;
+    --muted: #94a3b8;
     --border: #222836;
     --accent: #38bdf8;
   }
 }
 
+:root[data-mode="dark"] {
+  --bg: #070913;
+  --surface: #111626;
+  --sidebar-bg: rgba(15, 18, 28, 0.76);
+  --glass: rgba(17, 22, 38, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --border: #222836;
+  --accent: #38bdf8;
+}
+
 body {
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--ink);
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
+  background-image:
+    radial-gradient(at 15% 10%, rgba(37, 99, 235, 0.12), transparent 45%),
+    radial-gradient(at 85% 20%, rgba(139, 92, 246, 0.12), transparent 45%),
+    radial-gradient(at 50% 90%, rgba(56, 189, 248, 0.1), transparent 50%);
+  background-attachment: fixed;
 }
 
 :root[data-mode="light"] body {
-  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image:
+    radial-gradient(#cbd5e1 1px, transparent 1px),
+    radial-gradient(at 15% 10%, rgba(37, 99, 235, 0.08), transparent 45%),
+    radial-gradient(at 85% 20%, rgba(139, 92, 246, 0.08), transparent 45%);
+  background-size: 24px 24px, 100% 100%, 100% 100%;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.glass-panel {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-panel {
+    background: var(--surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

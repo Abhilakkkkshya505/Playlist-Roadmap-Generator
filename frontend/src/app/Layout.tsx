@@ -39,7 +39,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
 
         <Link
-          to="/"
+          to="/app"
           onClick={() => setMobileOpen(false)}
           className="mb-4 flex min-h-[40px] items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold shadow-sm"
         >

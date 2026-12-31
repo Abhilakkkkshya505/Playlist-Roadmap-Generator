@@ -6,7 +6,7 @@ Repository: https://github.com/Abhilakkkkshya505/Playlist-Roadmap-Generator.git
 Paste a YouTube playlist URL and get a structured learning roadmap: phases, a takeaway and practice task for every video, progress tracking, a daily schedule and automatic replanning.
 
 ## 2. Scope (Version 1)
-Playlist import, AI roadmap generation, roadmap page, scheduling and replanning, practice tracking, local persistence, several saved roadmaps (with ChatGPT/Gemini-style persistent sidebar), JSON backup and restore, dark and light themes, responsive layout.
+Playlist import, AI roadmap generation, roadmap page, scheduling and replanning, practice tracking, local persistence, several saved roadmaps (with ChatGPT/Gemini-style persistent sidebar), JSON backup and restore, dark and light themes, responsive layout, optional Clerk sign-in, Home/App/FAQ/Privacy/Terms/404 pages, and real feedback submission.
 
 ## 3. Stack
 - **Frontend:** React, TypeScript (strict), Vite, Tailwind CSS, React Router, TanStack Query, Zustand, Framer Motion.

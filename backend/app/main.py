@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.api.feedback import router as feedback_router
 from app.api.jobs import router as jobs_router
 
 
@@ -28,6 +29,7 @@ app.add_middleware(
 )
 
 app.include_router(jobs_router)
+app.include_router(feedback_router)
 
 
 @app.get("/api/health")
