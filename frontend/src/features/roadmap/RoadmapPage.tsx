@@ -212,7 +212,13 @@ export function RoadmapPage() {
                   <ul className="space-y-1.5 text-xs">
                     {day.entries.map((entry, idx) => (
                       <li key={`${entry.itemId}-${idx}`} className="flex justify-between gap-2">
-                        <span className="truncate">{entry.title}</span>
+                        <span className="truncate">
+                          {entry.videoMinutes === 0 && entry.practiceMinutes > 0
+                            ? `${entry.title} (Practice)`
+                            : entry.resumeFromMinute
+                              ? `${entry.title} (from ${entry.resumeFromMinute}m)`
+                              : entry.title}
+                        </span>
                         <span className="shrink-0 text-[var(--muted)]">{entry.videoMinutes + entry.practiceMinutes}m</span>
                       </li>
                     ))}
