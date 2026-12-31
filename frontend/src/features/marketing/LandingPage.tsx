@@ -114,7 +114,7 @@ export function LandingPage() {
         {/* Hero */}
         <section className="space-y-6 text-center">
           <h1 className="font-display text-5xl leading-tight tracking-tight sm:text-6xl">
-            Finish the YouTube courses you start.
+            Finish the <span className="rounded-lg bg-amber-300/80 px-2 text-slate-950">YouTube courses</span> you start.
           </h1>
           <p className="mx-auto max-w-xl text-sm text-[var(--muted)] sm:text-base">
             Paste any YouTube playlist link and get topic phases, practice tasks, and a live day-by-day schedule that adapts when life gets busy.

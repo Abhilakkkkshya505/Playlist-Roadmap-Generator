@@ -210,7 +210,9 @@ export function RoadmapPage() {
                 }`}
               >
                 <div className="mb-2 flex justify-between text-xs font-bold">
-                  <span>{day.dayNumber === activeDayNumber ? `Current · Day ${day.dayNumber}` : `Day ${day.dayNumber}`}</span>
+                  <span className={day.dayNumber === activeDayNumber ? 'rounded bg-amber-300/80 px-1.5 py-0.5 text-slate-950' : ''}>
+                    {day.dayNumber === activeDayNumber ? `Current · Day ${day.dayNumber}` : `Day ${day.dayNumber}`}
+                  </span>
                   <span className="text-[var(--muted)]">{day.totalMinutes}m</span>
                 </div>
                 <ul className="space-y-1.5 text-xs">
