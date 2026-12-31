@@ -36,6 +36,6 @@ jobs:
       - name: Install, test, and build
         run: |
           cd frontend
-          npm ci
+          npm ci --legacy-peer-deps
           npm test
           npm run build
