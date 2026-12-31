@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { SignInButton, SignedIn, SignedOut, UserButton } from '@clerk/clerk-react'
+import { SignInButton, Show, UserButton } from '@clerk/react'
 import { useAppStore } from './store'
 import { computeSchedule } from '../domain/scheduler'
 
@@ -85,19 +85,19 @@ export function Layout({ children }: { children: ReactNode }) {
 
         {hasClerk && (
           <div className="mt-2 border-t border-[var(--border)] pt-2">
-            <SignedOut>
+            <Show when="signed-out">
               <SignInButton mode="modal">
                 <button className="flex min-h-[40px] w-full items-center justify-center rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white">
                   Sign in
                 </button>
               </SignInButton>
-            </SignedOut>
-            <SignedIn>
+            </Show>
+            <Show when="signed-in">
               <div className="flex items-center gap-2 px-2 py-1">
                 <UserButton />
                 <span className="text-xs font-medium">Account</span>
               </div>
-            </SignedIn>
+            </Show>
           </div>
         )}
       </aside>

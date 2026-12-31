@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { SignInButton, SignedIn, SignedOut, UserButton } from '@clerk/clerk-react'
+import { SignInButton, Show, UserButton } from '@clerk/react'
 import { useAppStore } from '../../app/store'
 import Textmorph from '../../components/originkit/ui/textmorph'
 import LightGlassButton from '../../components/originkit/ui/light-glass-button'
@@ -97,16 +97,16 @@ export function LandingPage() {
             </button>
             {hasClerk && (
               <>
-                <SignedOut>
+                <Show when="signed-out">
                   <SignInButton mode="modal">
                     <button className="min-h-[36px] rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white">
                       Sign in
                     </button>
                   </SignInButton>
-                </SignedOut>
-                <SignedIn>
+                </Show>
+                <Show when="signed-in">
                   <UserButton />
-                </SignedIn>
+                </Show>
               </>
             )}
           </div>
