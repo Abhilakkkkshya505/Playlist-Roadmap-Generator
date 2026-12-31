@@ -114,11 +114,16 @@ export function LandingPage() {
       <main className="mx-auto max-w-5xl space-y-20 px-4 py-14 sm:px-6">
         {/* Hero */}
         <section className="space-y-6 text-center">
-          <div className="mx-auto flex justify-center">
-            <Textmorph />
-          </div>
           <h1 className="font-display text-5xl leading-tight tracking-tight sm:text-6xl">
-            Finish the <span className="rounded-lg bg-amber-300/80 px-2 text-slate-950">YouTube courses</span> you start.
+            Finish the{' '}
+            <span className="inline-block rounded-lg bg-amber-300/80 px-2 text-slate-950">
+              <Textmorph
+                words={['YouTube courses', 'DSA playlists', 'lecture series']}
+                color="#0f172a"
+                font={{ fontSize: 'inherit', fontWeight: 400 }}
+              />
+            </span>{' '}
+            you start.
           </h1>
           <p className="mx-auto max-w-xl text-sm text-[var(--muted)] sm:text-base">
             Paste any YouTube playlist link and get topic phases, practice tasks, and a live day-by-day schedule that adapts when life gets busy.
