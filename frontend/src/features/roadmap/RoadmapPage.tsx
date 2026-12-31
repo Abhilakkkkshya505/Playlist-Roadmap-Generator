@@ -19,6 +19,7 @@ export function RoadmapPage() {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<'all' | 'remaining' | 'completed' | 'skipped'>('all')
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
+  const [showAllDays, setShowAllDays] = useState(false)
 
   const record = roadmaps.find((r) => r.roadmap.id === id)
   const todayIso = new Date().toISOString().slice(0, 10)
@@ -132,9 +133,19 @@ export function RoadmapPage() {
 
       {/* Day-by-day plan */}
       <section className="space-y-3">
-        <h2 className="text-sm font-bold">Day-by-day plan</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold">Day-by-day plan</h2>
+          {schedule.days.length > 6 && (
+            <button
+              onClick={() => setShowAllDays((v) => !v)}
+              className="text-xs font-semibold text-[var(--accent)] hover:underline"
+            >
+              {showAllDays ? 'Show first 6 days' : `Show all ${schedule.days.length} days`}
+            </button>
+          )}
+        </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {schedule.days.slice(0, 6).map((day) => (
+          {(showAllDays ? schedule.days : schedule.days.slice(0, 6)).map((day) => (
             <div
               key={day.dayNumber}
               className={`rounded-xl border bg-[var(--surface)] p-4 ${
