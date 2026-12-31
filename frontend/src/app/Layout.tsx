@@ -1,7 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { SignInButton, SignedIn, SignedOut, UserButton } from '@clerk/clerk-react'
 import { useAppStore } from './store'
 import { computeSchedule } from '../domain/scheduler'
+
+const hasClerk = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
 
 export function Layout({ children }: { children: ReactNode }) {
   const { roadmaps, loadAll } = useAppStore()
@@ -75,6 +78,24 @@ export function Layout({ children }: { children: ReactNode }) {
         >
           Settings &amp; Backup
         </Link>
+
+        {hasClerk && (
+          <div className="mt-2 border-t border-[var(--border)] pt-2">
+            <SignedOut>
+              <SignInButton mode="modal">
+                <button className="flex min-h-[40px] w-full items-center justify-center rounded-lg bg-[var(--accent)] px-3 text-xs font-semibold text-white">
+                  Sign in
+                </button>
+              </SignInButton>
+            </SignedOut>
+            <SignedIn>
+              <div className="flex items-center gap-2 px-2 py-1">
+                <UserButton />
+                <span className="text-xs font-medium">Account</span>
+              </div>
+            </SignedIn>
+          </div>
+        )}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
