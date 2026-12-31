@@ -78,8 +78,9 @@ export function LandingPage() {
       {/* Sticky Glass Top Bar */}
       <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link to="/" className="text-sm font-bold tracking-tight">
-            ▶ Playlist Roadmap
+          <Link to="/" className="flex items-center gap-2 text-sm font-bold tracking-tight">
+            <img src="/favicon.jpg" alt="Playlist Roadmap" className="h-7 w-7 rounded-lg object-cover" />
+            <span>Playlist Roadmap</span>
           </Link>
           <nav className="hidden items-center gap-6 text-xs font-medium text-[var(--muted)] sm:flex">
             <a href="#how-it-works" className="hover:text-[var(--ink)]">How it works</a>

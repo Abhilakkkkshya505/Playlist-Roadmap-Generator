@@ -27,8 +27,9 @@ export function Layout({ children }: { children: ReactNode }) {
         } w-64 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--sidebar-bg)] p-3 md:static md:flex`}
       >
         <div className="mb-3 flex items-center justify-between px-2">
-          <Link to="/" className="text-sm font-bold tracking-tight">
-            Playlist Roadmap
+          <Link to="/" className="flex items-center gap-2 text-sm font-bold tracking-tight">
+            <img src="/favicon.jpg" alt="Playlist Roadmap" className="h-6 w-6 rounded-md object-cover" />
+            <span>Playlist Roadmap</span>
           </Link>
           <button
             onClick={() => setMobileOpen(false)}
