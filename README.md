@@ -19,6 +19,8 @@ Turn a YouTube playlist into a phased study roadmap with practice tasks, progres
 
 ## Preview
 
+![Playlist Roadmap Generator animated banner](./docs/screenshots/hero-banner.svg)
+
 ![Roadmap Overview showing phases, progress bar, and next video](./docs/screenshots/roadmap-overview.jpg)
 
 ---
