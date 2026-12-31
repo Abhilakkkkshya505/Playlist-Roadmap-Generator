@@ -111,19 +111,24 @@ class FakeAIProvider:
             return response_model.model_validate({"phases": phases})
 
         if name == "TaskBatchResponse":
-            positions: list[int] = []
+            entries: list[tuple[int, str]] = []
             for line in prompt.splitlines():
                 if line.startswith("ITEM:"):
-                    pos = int(line.split(":", 2)[1].strip())
-                    positions.append(pos)
+                    parts = line.split(":", 2)
+                    pos = int(parts[1].strip())
+                    rest = parts[2].strip() if len(parts) > 2 else ""
+                    title = rest
+                    if "<video_title>" in rest and "</video_title>" in rest:
+                        title = rest.split("<video_title>", 1)[1].split("</video_title>", 1)[0].strip()
+                    entries.append((pos, title or f"video {pos}"))
             items = [
                 {
                     "position": pos,
-                    "takeaway": f"Key concept covered in video {pos}.",
-                    "practice_task": f"Build a small example applying video {pos} and verify its output.",
+                    "takeaway": f"Learn the core concepts and practical workflow for \"{title}\".",
+                    "practice_task": f"Build a small hands-on example applying \"{title}\", test the output, and note one edge case.",
                     "practice_minutes": 15,
                 }
-                for pos in positions
+                for pos, title in entries
             ]
             return response_model.model_validate({"items": items})
 
