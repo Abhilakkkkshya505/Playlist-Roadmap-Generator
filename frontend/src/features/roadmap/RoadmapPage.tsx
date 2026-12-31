@@ -196,17 +196,25 @@ export function RoadmapPage() {
                 </div>
                 <ul className="space-y-1.5 text-xs">
                   {day.entries.map((entry, idx) => (
-                    <li
-                      key={`${entry.itemId}-${idx}`}
-                      className={`flex justify-between gap-2 ${entry.completed ? 'text-[var(--muted)] line-through' : ''}`}
-                    >
-                      <span className="truncate">
-                        {entry.completed ? '✓ ' : ''}
-                        {entry.resumeFromMinute
-                          ? `${entry.title} (from ${entry.resumeFromMinute}m)`
-                          : entry.title}
-                      </span>
-                      <span className="shrink-0 text-[var(--muted)]">{entry.videoMinutes + entry.practiceMinutes}m</span>
+                    <li key={`${entry.itemId}-${idx}`}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void toggleVideo(roadmap.id, entry.itemId)
+                          void toggleTask(roadmap.id, entry.itemId)
+                        }}
+                        className={`flex w-full justify-between gap-2 rounded px-1 py-0.5 text-left hover:bg-[var(--bg)] ${
+                          entry.completed ? 'text-[var(--muted)] line-through' : ''
+                        }`}
+                      >
+                        <span className="truncate">
+                          {entry.completed ? '☑ ' : '☐ '}
+                          {entry.resumeFromMinute
+                            ? `${entry.title} (from ${entry.resumeFromMinute}m)`
+                            : entry.title}
+                        </span>
+                        <span className="shrink-0 text-[var(--muted)]">{entry.videoMinutes + entry.practiceMinutes}m</span>
+                      </button>
                     </li>
                   ))}
                 </ul>
