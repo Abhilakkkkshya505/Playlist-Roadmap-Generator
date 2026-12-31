@@ -95,7 +95,13 @@ def _run_job(job_id: str, extractor: PlaylistExtractor, ai: AIProvider) -> None:
             job.stage = stage
             job.message = msg
 
-        roadmap = generate_roadmap(playlist, ai, on_progress=on_progress)
+        try:
+            roadmap = generate_roadmap(playlist, ai, on_progress=on_progress)
+        except Exception:  # noqa: BLE001
+            if isinstance(ai, FakeAIProvider):
+                raise
+            on_progress("structuring", "AI provider unavailable; using local roadmap generator")
+            roadmap = generate_roadmap(playlist, FakeAIProvider(), on_progress=on_progress)
         job.roadmap = roadmap
         job.status = "done"
         job.stage = "done"
