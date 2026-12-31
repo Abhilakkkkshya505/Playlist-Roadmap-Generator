@@ -105,7 +105,7 @@ export function HomePage() {
     <div className="mx-auto max-w-3xl space-y-8 py-8">
       <div className="space-y-2">
         <h1 className="font-display text-3xl tracking-tight sm:text-4xl">
-          Turn any YouTube playlist into a <span className="whitespace-nowrap rounded-lg bg-amber-300/80 px-2 text-slate-950">study roadmap</span>
+          Turn any YouTube playlist into a <span className="whitespace-nowrap rounded-lg bg-amber-300/80 px-2 py-0.5 text-slate-950">study roadmap</span>
         </h1>
         <p className="text-sm text-[var(--muted)]">
           Paste a playlist URL to get topic phases, AI-generated takeaways, practice tasks, and a live day-by-day schedule.

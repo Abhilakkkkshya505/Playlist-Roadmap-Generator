@@ -119,7 +119,7 @@ export function LandingPage() {
             Finish the{' '}
             <span className="inline-block rounded-lg bg-amber-300/80 px-2 text-slate-950">
               <Textmorph
-                words={['YouTube courses', 'DSA playlists', 'lecture series']}
+                words="YouTube courses, DSA playlists, lecture series"
                 color="#0f172a"
                 font={{ fontSize: 'inherit', fontWeight: 400 }}
               />
