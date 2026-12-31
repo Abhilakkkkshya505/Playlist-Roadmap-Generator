@@ -109,7 +109,10 @@ export function computeSchedule(
   }
 
   const pushDay = () => {
-    if (currentDay.entries.length > 0) {
+    if (currentDay.entries.length > 0 || (dayIdx === 0 && completedTodayMinutes > 0)) {
+      if (dayIdx === 0 && currentDay.entries.length === 0) {
+        currentDay.totalMinutes = Math.round(completedTodayMinutes)
+      }
       days.push(currentDay)
     }
     dayIdx++
