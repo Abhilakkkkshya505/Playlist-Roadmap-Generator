@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { SignInButton, Show, UserButton } from '@clerk/react'
 import { useAppStore } from '../../app/store'
 import Textmorph from '../../components/originkit/ui/textmorph'
-import LightGlassButton from '../../components/originkit/ui/light-glass-button'
 
 const hasClerk = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
 
@@ -131,11 +130,17 @@ export function LandingPage() {
             Paste any YouTube playlist link and get topic phases, practice tasks, and a live day-by-day schedule that adapts when life gets busy.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link to="/app" className="inline-block origin-center scale-75">
-              <LightGlassButton label="Get started" />
+            <Link
+              to="/app"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--ink)] px-6 text-sm font-semibold text-[var(--bg)] shadow-sm transition hover:opacity-90"
+            >
+              Get started
             </Link>
-            <a href="#how-it-works" className="inline-block origin-center scale-75">
-              <LightGlassButton label="How it works" />
+            <a
+              href="#how-it-works"
+              className="glass-panel inline-flex min-h-[44px] items-center rounded-xl px-5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
+            >
+              How it works
             </a>
           </div>
 
