@@ -25,7 +25,7 @@ jobs:
         run: |
           cd backend
           ruff check app tests
-          pytest
+          python -m pytest
 
   frontend:
     runs-on: ubuntu-latest
@@ -39,6 +39,6 @@ jobs:
       - name: Install, test, and build
         run: |
           cd frontend
-          npm ci --legacy-peer-deps
+          npm ci
           npm test
           npm run build
