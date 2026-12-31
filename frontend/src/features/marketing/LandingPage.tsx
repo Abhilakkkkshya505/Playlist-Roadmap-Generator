@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { SignInButton, SignedIn, SignedOut, UserButton } from '@clerk/clerk-react'
 import { useAppStore } from '../../app/store'
+import Textmorph from '../../components/originkit/ui/textmorph'
 
 const hasClerk = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
 
@@ -113,6 +114,9 @@ export function LandingPage() {
       <main className="mx-auto max-w-5xl space-y-20 px-4 py-14 sm:px-6">
         {/* Hero */}
         <section className="space-y-6 text-center">
+          <div className="mx-auto flex justify-center">
+            <Textmorph />
+          </div>
           <h1 className="font-display text-5xl leading-tight tracking-tight sm:text-6xl">
             Finish the <span className="rounded-lg bg-amber-300/80 px-2 text-slate-950">YouTube courses</span> you start.
           </h1>
@@ -133,6 +137,35 @@ export function LandingPage() {
               How it works
             </a>
           </div>
+
+          {/* Live Roadmap Preview */}
+          <div className="glass-panel mx-auto mt-8 max-w-3xl rounded-2xl p-5 text-left shadow-lg">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--glass-border)] pb-3">
+              <div>
+                <div className="text-xs text-[var(--muted)]">Preview · Complete C++ DSA Course</div>
+                <div className="font-display text-2xl">Finish in 53 days</div>
+              </div>
+              <span className="rounded-lg bg-amber-300/80 px-2.5 py-1 text-xs font-bold text-slate-950">
+                2h/day · 1.25×
+              </span>
+            </div>
+            <div className="mt-4 grid grid-cols-6 gap-1.5">
+              <div className="h-3 rounded bg-[var(--accent)]" />
+              <div className="h-3 rounded bg-amber-400" />
+              <div className="h-3 rounded bg-[var(--border)]" />
+              <div className="h-3 rounded bg-[var(--border)]" />
+              <div className="h-3 rounded bg-[var(--border)]" />
+              <div className="h-3 rounded bg-[var(--border)]" />
+            </div>
+          </div>
+        </section>
+
+        {/* The Problem */}
+        <section className="glass-panel rounded-2xl p-6 sm:p-8">
+          <h2 className="font-display text-3xl">Why long playlists go unfinished</h2>
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
+            A 140-video playlist gives you zero structure: no topic boundaries, no practice prompts, and no idea how many days are left. Most learners stall around 20% because every session feels like starting over.
+          </p>
         </section>
 
         {/* Problem & How it works */}
@@ -158,6 +191,23 @@ export function LandingPage() {
               ['Practice Tasks', 'Every video gets a concrete task and editable time estimate.'],
               ['Normal & Calendar Views', 'Switch between day cards and a 7-column calendar grid anytime.'],
               ['Local-First Privacy', 'Progress is saved in your browser’s IndexedDB with one-click JSON backup.'],
+            ].map(([title, desc]) => (
+              <div key={title} className="glass-panel rounded-2xl p-5">
+                <h3 className="text-sm font-bold">{title}</h3>
+                <p className="mt-1 text-xs text-[var(--muted)]">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Usage examples */}
+        <section className="space-y-4">
+          <h2 className="font-display text-3xl">Who it’s built for</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[
+              ['DSA & Interview Prep', 'Split 140+ lecture playlists into Arrays, Trees, Graphs, and DP with daily targets.'],
+              ['University Exams', 'Plan recorded semester lectures around your exam date using Finish-in-days.'],
+              ['Weekend Frameworks', 'Turn a 10-hour React or FastAPI playlist into a 2-day sprint at 1.5× speed.'],
             ].map(([title, desc]) => (
               <div key={title} className="glass-panel rounded-2xl p-5">
                 <h3 className="text-sm font-bold">{title}</h3>
