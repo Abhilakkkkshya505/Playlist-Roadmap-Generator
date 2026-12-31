@@ -2,35 +2,100 @@ import { Link } from 'react-router-dom'
 
 export function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-xs leading-relaxed">
-      <Link to="/" className="font-semibold text-[var(--accent)]">← Back to Home</Link>
-      <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 font-semibold">
-        DRAFT — Needs legal review before public launch.
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-12 text-xs leading-relaxed sm:text-sm">
+      <Link to="/" className="font-semibold text-[var(--accent)] hover:underline">
+        ← Back to Home
+      </Link>
+
+      <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs font-semibold">
+        DRAFT — Needs review by a qualified lawyer before public or commercial launch.
       </div>
-      <h1 className="font-display text-4xl">Privacy Policy</h1>
-      <p className="text-[var(--muted)]">Effective Date: [EFFECTIVE_DATE] · Operator: [OPERATOR_NAME], [CITY], India</p>
-      <p>
-        This Privacy Policy explains how [OPERATOR_NAME] handles data in Playlist Roadmap Generator in alignment with India’s Digital Personal Data Protection Act, 2023 (DPDP Act) and DPDP Rules, 2025.
-      </p>
-      <h2 className="text-sm font-bold">1. Data We Collect &amp; Store</h2>
-      <p>
-        <strong>Local Browser Storage:</strong> Your roadmaps, watched status, practice tasks, and preferences are stored locally in your browser’s IndexedDB. We do not sync this data to our servers.
-      </p>
-      <p>
-        <strong>Optional Sign-In (Clerk):</strong> If you choose to sign in, authentication is handled by Clerk. We do not store passwords.
-      </p>
-      <p>
-        <strong>AI Processing:</strong> Playlist titles and durations you submit are sent to our AI provider (Groq) to generate phases and practice tasks.
-      </p>
-      <p>
-        <strong>Feedback:</strong> If you submit feedback, we store your rating, message, and optional email.
-      </p>
-      <h2 className="text-sm font-bold">2. Your Rights &amp; Deletion</h2>
-      <p>
-        You can delete all local data anytime in Settings &amp; Backup. For account or feedback deletion, contact [CONTACT_EMAIL] ([ADDRESS], [CITY]).
-      </p>
-      <h2 className="text-sm font-bold">3. Children</h2>
-      <p>This service is intended for users aged 18 and above.</p>
+
+      <header className="space-y-2">
+        <h1 className="font-display text-4xl sm:text-5xl">Privacy Policy</h1>
+        <p className="text-xs text-[var(--muted)]">
+          Effective Date: [EFFECTIVE_DATE] · Last Updated: [EFFECTIVE_DATE] · Operator: [OPERATOR_NAME], [CITY], India
+        </p>
+      </header>
+
+      <div className="glass-panel space-y-5 rounded-2xl p-6 sm:p-8">
+        <section className="space-y-2">
+          <h2 className="text-base font-bold">1. Overview &amp; Scope</h2>
+          <p className="text-[var(--muted)]">
+            This Privacy Policy explains how [OPERATOR_NAME] (&ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses, stores, and protects information when you use Playlist Roadmap Generator. It is drafted to align with India&rsquo;s <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong> and the <strong>DPDP Rules, 2025</strong>.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold">2. Data We Collect &amp; Where It Lives</h2>
+          <ul className="list-disc space-y-1.5 pl-5 text-[var(--muted)]">
+            <li><strong>Local Browser Storage (IndexedDB / localStorage):</strong> Your saved roadmaps, video/task completion checkboxes, skipped items, practice-minute overrides, playback speed, daily hours, and theme preference are stored <em>locally in your browser</em>. We do not sync or store this learning progress on our servers.</li>
+            <li><strong>Playlist URLs &amp; Metadata:</strong> When you submit a YouTube playlist URL, our backend extracts public/unlisted video titles, URLs, and durations using <code>yt-dlp</code> solely to build your roadmap and return it to your browser.</li>
+            <li><strong>Optional Account (Clerk):</strong> Sign-in is optional. If you sign in, authentication is handled by <strong>Clerk</strong>. We never see or store your password.</li>
+            <li><strong>Feedback Submissions:</strong> If you submit the feedback form, we record your rating (1–5), message, optional email address (only if you choose to provide one), and timestamp.</li>
+            <li><strong>Server Operational Data:</strong> Our backend applies temporary in-memory rate limiting per IP address (<code>5 requests/minute</code>) on <code>/api/roadmaps</code> and <code>/api/feedback</code> to prevent abuse. Job records are kept in memory only and expire after 1 hour.</li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold">3. Purpose of Processing</h2>
+          <ul className="list-disc space-y-1.5 pl-5 text-[var(--muted)]">
+            <li>Generating structured study phases, takeaways, and practice tasks from submitted playlists.</li>
+            <li>Operating the feedback channel and responding to users who voluntarily provide an email address.</li>
+            <li>Maintaining service security, preventing abuse, and enforcing rate limits.</li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold">4. Data Sent to Third Parties</h2>
+          <ul className="list-disc space-y-1.5 pl-5 text-[var(--muted)]">
+            <li><strong>Groq (AI Provider):</strong> Video titles, playlist title, channel name, and durations are sent to Groq&rsquo;s API (when configured) to generate topic phases, takeaways, and practice tasks. Do not submit private or sensitive personal information inside playlist titles.</li>
+            <li><strong>Clerk (Authentication):</strong> If you choose to sign in, Clerk processes your authentication credentials and session under Clerk&rsquo;s own privacy policy.</li>
+            <li><strong>YouTube:</strong> Clicking a video link opens YouTube in a new tab under YouTube&rsquo;s own Terms of Service and Privacy Policy.</li>
+            <li><strong>Hosting (Vercel):</strong> The web app and serverless API are hosted on Vercel, which processes standard network request metadata (IP address, headers) to deliver the site.</li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold">5. Retention &amp; Deletion</h2>
+          <ul className="list-disc space-y-1.5 pl-5 text-[var(--muted)]">
+            <li><strong>Browser data:</strong> Kept until you clear site data or click <strong>Delete All Data</strong> inside <em>Settings &amp; Backup</em>.</li>
+            <li><strong>Extraction/generation jobs:</strong> Held in memory on the backend and automatically pruned after 1 hour.</li>
+            <li><strong>Feedback:</strong> Retained only as long as needed to review and act on product feedback. You may request deletion at any time.</li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold">6. Your Rights &amp; Withdrawing Consent</h2>
+          <p className="text-[var(--muted)]">
+            Under the DPDP Act, 2023, you have the right to access, correct, update, or request erasure of your personal data, withdraw consent where processing relies on consent, and submit a grievance. You can export or erase all local roadmap data immediately inside <strong>Settings &amp; Backup</strong>. For account or feedback deletion requests, email <strong>[CONTACT_EMAIL]</strong>.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold">7. Children&rsquo;s Privacy</h2>
+          <p className="text-[var(--muted)]">
+            This service is intended solely for individuals aged <strong>18 and above</strong>. We do not knowingly collect personal data from children under 18. If you believe a child has submitted personal data, please contact [CONTACT_EMAIL] so we can delete it promptly.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold">8. Security Measures</h2>
+          <p className="text-[var(--muted)]">
+            API keys are stored server-side only. All API inputs are validated with strict schemas and bounded payload sizes (`64 KB` max). Security headers (`nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`) and per-IP rate limiting are enabled. No internet service can guarantee absolute security.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold">9. Changes &amp; Grievance Contact</h2>
+          <p className="text-[var(--muted)]">
+            We may update this Privacy Policy as features evolve. Material changes will be reflected by updating the Effective Date above.
+          </p>
+          <p className="text-[var(--muted)]">
+            <strong>Grievance Officer / Contact:</strong> [OPERATOR_NAME] · [CONTACT_EMAIL] · [ADDRESS], [CITY], India
+          </p>
+        </section>
+      </div>
     </div>
   )
 }
