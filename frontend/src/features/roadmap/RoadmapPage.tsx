@@ -20,6 +20,7 @@ export function RoadmapPage() {
   const [filter, setFilter] = useState<'all' | 'remaining' | 'completed' | 'skipped'>('all')
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const [showAllDays, setShowAllDays] = useState(false)
+  const [planView, setPlanView] = useState<'normal' | 'calendar'>('normal')
 
   const record = roadmaps.find((r) => r.roadmap.id === id)
   const todayIso = new Date().toISOString().slice(0, 10)
@@ -129,44 +130,105 @@ export function RoadmapPage() {
             ))}
           </div>
         </div>
+
+        <div className="space-y-1">
+          <label htmlFor="target-days" className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+            Finish in (days)
+          </label>
+          <input
+            id="target-days"
+            type="number"
+            min={1}
+            max={365}
+            value={schedule.remainingDays || 1}
+            onChange={(e) => {
+              const target = Math.max(1, Math.min(365, Number(e.target.value) || 1))
+              const neededHours = Math.min(12, Math.max(0.25, Number((schedule.remainingMinutes / 60 / target).toFixed(2))))
+              void updateSettings(roadmap.id, { hoursPerDay: neededHours })
+            }}
+            className="min-h-[44px] w-24 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold"
+          />
+        </div>
       </section>
 
       {/* Day-by-day plan */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold">Day-by-day plan</h2>
-          {schedule.days.length > 6 && (
-            <button
-              onClick={() => setShowAllDays((v) => !v)}
-              className="text-xs font-semibold text-[var(--accent)] hover:underline"
-            >
-              {showAllDays ? 'Show first 6 days' : `Show all ${schedule.days.length} days`}
-            </button>
-          )}
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {(showAllDays ? schedule.days : schedule.days.slice(0, 6)).map((day) => (
-            <div
-              key={day.dayNumber}
-              className={`rounded-xl border bg-[var(--surface)] p-4 ${
-                day.dateIso === todayIso ? 'border-2 border-[var(--accent)]' : 'border-[var(--border)]'
-              }`}
-            >
-              <div className="mb-2 flex justify-between text-xs font-bold">
-                <span>{day.dateIso === todayIso ? `Today · Day ${day.dayNumber}` : `Day ${day.dayNumber}`}</span>
-                <span className="text-[var(--muted)]">{day.totalMinutes}m</span>
-              </div>
-              <ul className="space-y-1.5 text-xs">
-                {day.entries.map((entry, idx) => (
-                  <li key={`${entry.itemId}-${idx}`} className="flex justify-between gap-2">
-                    <span className="truncate">{entry.title}</span>
-                    <span className="shrink-0 text-[var(--muted)]">{entry.videoMinutes + entry.practiceMinutes}m</span>
-                  </li>
-                ))}
-              </ul>
+          <div className="flex items-center gap-2">
+            <div className="flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs">
+              <button
+                onClick={() => setPlanView('normal')}
+                className={`rounded-md px-2.5 py-1 font-semibold ${planView === 'normal' ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)]'}`}
+              >
+                Normal
+              </button>
+              <button
+                onClick={() => setPlanView('calendar')}
+                className={`rounded-md px-2.5 py-1 font-semibold ${planView === 'calendar' ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)]'}`}
+              >
+                Calendar
+              </button>
             </div>
-          ))}
+            {planView === 'normal' && schedule.days.length > 6 && (
+              <button
+                onClick={() => setShowAllDays((v) => !v)}
+                className="text-xs font-semibold text-[var(--accent)] hover:underline"
+              >
+                {showAllDays ? 'Show first 6 days' : `Show all ${schedule.days.length} days`}
+              </button>
+            )}
+          </div>
         </div>
+
+        {planView === 'normal' ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(showAllDays ? schedule.days : schedule.days.slice(0, 6)).map((day) => (
+              <div
+                key={day.dayNumber}
+                className={`rounded-xl border bg-[var(--surface)] p-4 ${
+                  day.dateIso === todayIso ? 'border-2 border-[var(--accent)]' : 'border-[var(--border)]'
+                }`}
+              >
+                <div className="mb-2 flex justify-between text-xs font-bold">
+                  <span>{day.dateIso === todayIso ? `Today · Day ${day.dayNumber}` : `Day ${day.dayNumber}`}</span>
+                  <span className="text-[var(--muted)]">{day.totalMinutes}m</span>
+                </div>
+                {day.entries.length === 0 ? (
+                  <div className="text-xs text-[var(--muted)]">Completed for today</div>
+                ) : (
+                  <ul className="space-y-1.5 text-xs">
+                    {day.entries.map((entry, idx) => (
+                      <li key={`${entry.itemId}-${idx}`} className="flex justify-between gap-2">
+                        <span className="truncate">{entry.title}</span>
+                        <span className="shrink-0 text-[var(--muted)]">{entry.videoMinutes + entry.practiceMinutes}m</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-7 gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-xs">
+            {schedule.days.map((day) => (
+              <div
+                key={day.dayNumber}
+                className={`min-h-[84px] rounded-lg border p-2 ${
+                  day.dateIso === todayIso ? 'border-[var(--accent)] bg-[var(--bg)]' : 'border-[var(--border)]'
+                }`}
+              >
+                <div className="flex justify-between font-bold">
+                  <span>{day.dateIso.slice(5)}</span>
+                  <span className="text-[var(--muted)]">{day.totalMinutes}m</span>
+                </div>
+                <div className="mt-1 truncate text-[11px] text-[var(--muted)]">
+                  {day.entries.length === 0 ? 'Done today' : `${day.entries.length} item(s)`}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Phases & Items */}
