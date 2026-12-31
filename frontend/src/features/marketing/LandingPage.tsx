@@ -129,12 +129,12 @@ export function LandingPage() {
           <p className="mx-auto max-w-xl text-sm text-[var(--muted)] sm:text-base">
             Paste any YouTube playlist link and get topic phases, practice tasks, and a live day-by-day schedule that adapts when life gets busy.
           </p>
-          <div className="flex justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-4">
             <Link to="/app">
-              <LightGlassButton text="Get started" />
+              <LightGlassButton label="Get started" />
             </Link>
             <a href="#how-it-works">
-              <LightGlassButton text="How it works" />
+              <LightGlassButton label="How it works" />
             </a>
           </div>
 
