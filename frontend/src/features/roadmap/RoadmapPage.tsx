@@ -6,6 +6,29 @@ import { computeSchedule } from '../../domain/scheduler'
 const HOURS_OPTIONS = [1, 2, 3, 4, 5, 6]
 const SPEED_OPTIONS = [1, 1.25, 1.5, 1.75, 2]
 
+function smartAssignment(title: string): string {
+  const t = title.toLowerCase()
+  if (t.includes('hyperlink') || t.includes('link'))
+    return 'Create an HTML page with an internal anchor jump link, a mailto link, and an external link using target="_blank" rel="noopener noreferrer".'
+  if (t.includes('image') || t.includes('img'))
+    return 'Add a responsive image with descriptive alt text, explicit width/height, and wrap it in <figure> with a <figcaption>.'
+  if (t.includes('audio') || t.includes('music'))
+    return 'Embed an <audio controls> player with a fallback message, and test the loop and muted attributes in your browser.'
+  if (t.includes('video'))
+    return 'Embed a <video controls> element with a poster image, fallback text, and test playback controls.'
+  if (t.includes('form') || t.includes('input'))
+    return 'Build a small contact form with labeled name, email, and message fields using native HTML validation (required, type="email").'
+  if (t.includes('table'))
+    return 'Create a 3-column weekly schedule table using <thead>, <tbody>, <th>, and <td>.'
+  if (t.includes('list'))
+    return 'Build a page combining an unordered list, an ordered list, and one nested list.'
+  if (t.includes('css') || t.includes('style') || t.includes('color') || t.includes('font'))
+    return `Style a small card component applying the techniques from "${title}", then tweak spacing and contrast in DevTools.`
+  if (t.includes('html') && (t.includes('beginner') || t.includes('intro')))
+    return 'Create a valid index.html from scratch with <!DOCTYPE html>, semantic <header>/<main>/<footer>, a heading, paragraph, and list—then open it in your browser.'
+  return `Build a small working mini-project from "${title}" without pausing the video to copy-paste, test two different inputs, and write down one thing that broke or surprised you.`
+}
+
 export function RoadmapPage() {
   const { id } = useParams<{ id: string }>()
   const {
@@ -398,7 +421,7 @@ export function RoadmapPage() {
                             />
                             <span>
                               {item.practiceTask.startsWith('Build a small example applying video ')
-                                ? `Build a small hands-on example applying "${item.title}", test the output, and note one edge case.`
+                                ? smartAssignment(item.title)
                                 : item.practiceTask}
                             </span>
                           </label>
