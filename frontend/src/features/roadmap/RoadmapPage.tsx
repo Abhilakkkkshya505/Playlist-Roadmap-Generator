@@ -21,6 +21,7 @@ export function RoadmapPage() {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const [showAllDays, setShowAllDays] = useState(false)
   const [planView, setPlanView] = useState<'normal' | 'calendar'>('normal')
+  const [activeDayNumber, setActiveDayNumber] = useState(1)
 
   const record = roadmaps.find((r) => r.roadmap.id === id)
   const todayIso = new Date().toISOString().slice(0, 10)
@@ -156,6 +157,24 @@ export function RoadmapPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold">Day-by-day plan</h2>
           <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setActiveDayNumber((d) => Math.max(1, d - 1))}
+                disabled={activeDayNumber <= 1}
+                className="rounded-md px-2 py-1 font-semibold text-[var(--muted)] disabled:opacity-40"
+              >
+                ← Prev
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveDayNumber((d) => Math.min(schedule.days.length, d + 1))}
+                disabled={activeDayNumber >= schedule.days.length}
+                className="rounded-md px-2 py-1 font-semibold text-[var(--accent)] disabled:opacity-40"
+              >
+                Next day →
+              </button>
+            </div>
             <div className="flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs">
               <button
                 onClick={() => setPlanView('normal')}
@@ -187,11 +206,11 @@ export function RoadmapPage() {
               <div
                 key={day.dayNumber}
                 className={`rounded-xl border bg-[var(--surface)] p-4 ${
-                  day.dateIso === todayIso ? 'border-2 border-[var(--accent)]' : 'border-[var(--border)]'
+                  day.dayNumber === activeDayNumber ? 'border-2 border-[var(--accent)]' : 'border-[var(--border)]'
                 }`}
               >
                 <div className="mb-2 flex justify-between text-xs font-bold">
-                  <span>{day.dateIso === todayIso ? `Today · Day ${day.dayNumber}` : `Day ${day.dayNumber}`}</span>
+                  <span>{day.dayNumber === activeDayNumber ? `Current · Day ${day.dayNumber}` : `Day ${day.dayNumber}`}</span>
                   <span className="text-[var(--muted)]">{day.totalMinutes}m</span>
                 </div>
                 <ul className="space-y-1.5 text-xs">
