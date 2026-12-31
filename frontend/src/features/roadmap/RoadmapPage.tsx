@@ -327,15 +327,34 @@ export function RoadmapPage() {
                     return (
                       <div key={item.id} className={`space-y-2 p-4 ${p.skipped ? 'opacity-50' : ''}`}>
                         <div className="flex items-start justify-between gap-3">
-                          <label className="flex cursor-pointer items-start gap-2.5 text-sm font-semibold">
+                          <div className="flex items-start gap-2.5 text-sm font-semibold">
                             <input
                               type="checkbox"
                               checked={Boolean(p.videoCompletedAt)}
                               onChange={() => toggleVideo(roadmap.id, item.id)}
-                              className="mt-1 h-4 w-4"
+                              className="mt-1 h-4 w-4 cursor-pointer"
                             />
-                            <span>{item.position}. {item.title}</span>
-                          </label>
+                            <a
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Watch on YouTube"
+                              aria-label={`Watch ${item.title} on YouTube`}
+                              className="mt-0.5 inline-flex shrink-0 items-center text-red-500 hover:text-red-400"
+                            >
+                              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+                                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+                              </svg>
+                            </a>
+                            <a
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="hover:underline"
+                            >
+                              {item.position}. {item.title}
+                            </a>
+                          </div>
                           <div className="flex shrink-0 items-center gap-2 text-xs text-[var(--muted)]">
                             <span>{minsAtSpeed}m</span>
                             <button
