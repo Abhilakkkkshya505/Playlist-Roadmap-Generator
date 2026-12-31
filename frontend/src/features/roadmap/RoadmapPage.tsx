@@ -195,7 +195,19 @@ export function RoadmapPage() {
                   <span className="text-[var(--muted)]">{day.totalMinutes}m</span>
                 </div>
                 {day.entries.length === 0 ? (
-                  <div className="text-xs text-[var(--muted)]">Completed for today</div>
+                  <ul className="space-y-1.5 text-xs text-[var(--muted)]">
+                    {roadmap.items
+                      .filter(
+                        (it) =>
+                          progress[it.id]?.videoCompletedAt?.slice(0, 10) === todayIso ||
+                          progress[it.id]?.taskCompletedAt?.slice(0, 10) === todayIso,
+                      )
+                      .map((it) => (
+                        <li key={it.id} className="truncate">
+                          ✓ {it.title}
+                        </li>
+                      ))}
+                  </ul>
                 ) : (
                   <ul className="space-y-1.5 text-xs">
                     {day.entries.map((entry, idx) => (
