@@ -78,25 +78,30 @@ export function RoadmapPage() {
           <span>Streak: {schedule.streakDays}d</span>
         </div>
 
-        {/* Phase bar */}
-        <div className="grid gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5" style={{ gridTemplateColumns: `repeat(${roadmap.phases.length}, minmax(0, 1fr))` }}>
-          {roadmap.phases.map((p) => {
-            const isCurrent = p.id === schedule.currentPhaseId
-            const allDone = p.itemIds.every((iid) => progress[iid]?.videoCompletedAt || progress[iid]?.skipped)
+        {/* Day progress bar (clickable) */}
+        <div
+          className="grid gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5"
+          style={{ gridTemplateColumns: `repeat(${schedule.days.length}, minmax(0, 1fr))` }}
+        >
+          {schedule.days.map((d) => {
+            const isCurrent = d.dayNumber === activeDayNumber
+            const isPast = d.dayNumber < activeDayNumber
             return (
-              <div
-                key={p.id}
-                title={p.name}
-                className={`flex h-7 items-center rounded-md px-2 text-xs font-bold ${
-                  allDone
+              <button
+                key={d.dayNumber}
+                type="button"
+                onClick={() => setActiveDayNumber(d.dayNumber)}
+                title={`Day ${d.dayNumber} (${d.totalMinutes}m)`}
+                className={`flex h-7 items-center justify-center rounded-md px-1 text-xs font-bold transition ${
+                  isPast
                     ? 'bg-[var(--accent)] text-white'
                     : isCurrent
                       ? 'bg-amber-400 text-slate-950'
-                      : 'bg-[var(--bg)] text-[var(--muted)]'
+                      : 'bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--ink)]'
                 }`}
               >
-                {p.order}
-              </div>
+                {d.dayNumber}
+              </button>
             )
           })}
         </div>
