@@ -384,7 +384,9 @@ export function RoadmapPage() {
                         </div>
                         <p className="pl-6 text-xs text-[var(--muted)]">
                           <span className="mr-1 rounded bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-semibold">AI</span>
-                          {item.takeaway}
+                          {item.takeaway.startsWith('Key concept covered in video ')
+                            ? `Learn the core concepts and practical workflow for "${item.title}".`
+                            : item.takeaway}
                         </p>
                         <div className="flex flex-wrap items-center justify-between gap-2 pl-6 text-xs">
                           <label className="flex cursor-pointer items-center gap-2">
@@ -394,7 +396,11 @@ export function RoadmapPage() {
                               onChange={() => toggleTask(roadmap.id, item.id)}
                               className="h-4 w-4"
                             />
-                            <span>{item.practiceTask}</span>
+                            <span>
+                              {item.practiceTask.startsWith('Build a small example applying video ')
+                                ? `Build a small hands-on example applying "${item.title}", test the output, and note one edge case.`
+                                : item.practiceTask}
+                            </span>
                           </label>
                           <div className="flex items-center gap-1 text-[var(--muted)]">
                             <input
