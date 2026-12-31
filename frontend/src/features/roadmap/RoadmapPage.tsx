@@ -194,36 +194,22 @@ export function RoadmapPage() {
                   <span>{day.dateIso === todayIso ? `Today · Day ${day.dayNumber}` : `Day ${day.dayNumber}`}</span>
                   <span className="text-[var(--muted)]">{day.totalMinutes}m</span>
                 </div>
-                {day.entries.length === 0 ? (
-                  <ul className="space-y-1.5 text-xs text-[var(--muted)]">
-                    {roadmap.items
-                      .filter(
-                        (it) =>
-                          progress[it.id]?.videoCompletedAt?.slice(0, 10) === todayIso ||
-                          progress[it.id]?.taskCompletedAt?.slice(0, 10) === todayIso,
-                      )
-                      .map((it) => (
-                        <li key={it.id} className="truncate">
-                          ✓ {it.title}
-                        </li>
-                      ))}
-                  </ul>
-                ) : (
-                  <ul className="space-y-1.5 text-xs">
-                    {day.entries.map((entry, idx) => (
-                      <li key={`${entry.itemId}-${idx}`} className="flex justify-between gap-2">
-                        <span className="truncate">
-                          {entry.videoMinutes === 0 && entry.practiceMinutes > 0
-                            ? `${entry.title} (Practice)`
-                            : entry.resumeFromMinute
-                              ? `${entry.title} (from ${entry.resumeFromMinute}m)`
-                              : entry.title}
-                        </span>
-                        <span className="shrink-0 text-[var(--muted)]">{entry.videoMinutes + entry.practiceMinutes}m</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <ul className="space-y-1.5 text-xs">
+                  {day.entries.map((entry, idx) => (
+                    <li
+                      key={`${entry.itemId}-${idx}`}
+                      className={`flex justify-between gap-2 ${entry.completed ? 'text-[var(--muted)] line-through' : ''}`}
+                    >
+                      <span className="truncate">
+                        {entry.completed ? '✓ ' : ''}
+                        {entry.resumeFromMinute
+                          ? `${entry.title} (from ${entry.resumeFromMinute}m)`
+                          : entry.title}
+                      </span>
+                      <span className="shrink-0 text-[var(--muted)]">{entry.videoMinutes + entry.practiceMinutes}m</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>

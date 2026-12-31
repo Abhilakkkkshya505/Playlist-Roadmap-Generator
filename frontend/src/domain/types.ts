@@ -54,6 +54,7 @@ export interface ScheduledEntry {
   practiceMinutes: number
   isSplitPart: boolean
   resumeFromMinute?: number
+  completed: boolean
 }
 
 export interface ScheduledDay {

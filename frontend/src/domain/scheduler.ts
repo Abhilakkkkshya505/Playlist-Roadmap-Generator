@@ -49,14 +49,15 @@ export function computeSchedule(
 
   let total1xMinutes = 0
   let completed1xMinutes = 0
-  let completedTodayMinutes = 0
+  let remainingMinutesTotal = 0
 
-  interface PendingWork {
+  interface PlanWork {
     item: RoadmapItem
     videoMinutes: number
     practiceMinutes: number
+    completed: boolean
   }
-  const pending: PendingWork[] = []
+  const allWork: PlanWork[] = []
 
   for (const item of orderedItems) {
     const p = progress[item.id] ?? {}
@@ -71,36 +72,28 @@ export function computeSchedule(
 
     if (videoDone) {
       completed1xMinutes += video1x
-      if (p.videoCompletedAt && localDateOf(p.videoCompletedAt) === todayIso) {
-        completedTodayMinutes += video1x / speed
-      }
     } else if (p.watchedSeconds && p.watchedSeconds > 0) {
       completed1xMinutes += Math.min(video1x, p.watchedSeconds / 60)
     }
 
     if (taskDone) {
       completed1xMinutes += practice
-      if (p.taskCompletedAt && localDateOf(p.taskCompletedAt) === todayIso) {
-        completedTodayMinutes += practice
-      }
     }
 
     const remVideoSecs = videoDone ? 0 : Math.max(0, item.durationSeconds - (p.watchedSeconds ?? 0))
-    const remVideoMins = remVideoSecs / 60 / speed
-    const remPracticeMins = taskDone ? 0 : practice
+    remainingMinutesTotal += remVideoSecs / 60 / speed + (taskDone ? 0 : practice)
 
-    if (remVideoMins > 0 || remPracticeMins > 0) {
-      pending.push({
-        item,
-        videoMinutes: remVideoMins,
-        practiceMinutes: remPracticeMins,
-      })
-    }
+    allWork.push({
+      item,
+      videoMinutes: item.durationSeconds / 60 / speed,
+      practiceMinutes: practice,
+      completed: videoDone && taskDone,
+    })
   }
 
   const days: ScheduledDay[] = []
   let dayIdx = 0
-  let currentDayBudget = Math.max(0, dailyBudget - completedTodayMinutes)
+  let currentDayBudget = dailyBudget
   let currentDay: ScheduledDay = {
     dayNumber: 1,
     dateIso: todayIso,
@@ -109,10 +102,7 @@ export function computeSchedule(
   }
 
   const pushDay = () => {
-    if (currentDay.entries.length > 0 || (dayIdx === 0 && completedTodayMinutes > 0)) {
-      if (dayIdx === 0 && currentDay.entries.length === 0) {
-        currentDay.totalMinutes = Math.round(completedTodayMinutes)
-      }
+    if (currentDay.entries.length > 0) {
       days.push(currentDay)
     }
     dayIdx++
@@ -125,7 +115,7 @@ export function computeSchedule(
     }
   }
 
-  for (const work of pending) {
+  for (const work of allWork) {
     let remVid = work.videoMinutes
     let remPrac = work.practiceMinutes
     let watchedOffsetMin = 0
@@ -152,6 +142,7 @@ export function computeSchedule(
           practiceMinutes: Math.round(takePrac),
           isSplitPart: watchedOffsetMin > 0 || remVid > 0.01,
           resumeFromMinute: watchedOffsetMin > 0 ? Math.round(watchedOffsetMin) : undefined,
+          completed: work.completed,
         })
         currentDay.totalMinutes += Math.round(entryTotal)
       }
@@ -167,23 +158,23 @@ export function computeSchedule(
     days.push(currentDay)
   }
 
-  const remainingMinutes = Math.round(
-    pending.reduce((acc, w) => acc + w.videoMinutes + w.practiceMinutes, 0),
-  )
+  const remainingMinutes = Math.round(remainingMinutesTotal)
   const completionPercentage =
     total1xMinutes > 0 ? Math.round((completed1xMinutes / total1xMinutes) * 100) : 100
 
-  const firstPendingId = pending[0]?.item.id
-  const currentPhase = firstPendingId
-    ? roadmap.phases.find((ph) => ph.itemIds.includes(firstPendingId)) ?? null
+  const firstPending = allWork.find((w) => !w.completed)
+  const currentPhase = firstPending
+    ? roadmap.phases.find((ph) => ph.itemIds.includes(firstPending.item.id)) ?? null
     : null
+
+  const remainingDaysCount = days.filter((d) => d.entries.some((e) => !e.completed)).length
 
   return {
     days,
     today: days[0]?.dateIso === todayIso ? days[0] : null,
     currentPhaseId: currentPhase?.id ?? null,
     remainingMinutes,
-    remainingDays: days.length,
+    remainingDays: remainingDaysCount,
     completionDateIso: days.length > 0 ? days[days.length - 1].dateIso : todayIso,
     completionPercentage,
     streakDays: computeStreak(progress, todayIso),
