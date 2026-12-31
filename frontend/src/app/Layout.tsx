@@ -7,10 +7,13 @@ import { computeSchedule } from '../domain/scheduler'
 const hasClerk = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { roadmaps, loadAll } = useAppStore()
+  const { roadmaps, loadAll, theme, setTheme } = useAppStore()
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
   const todayIso = new Date().toISOString().slice(0, 10)
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches)
 
   useEffect(() => {
     void loadAll()
@@ -108,7 +111,18 @@ export function Layout({ children }: { children: ReactNode }) {
           </button>
           <span className="text-sm font-bold">Playlist Roadmap</span>
         </header>
-        <main className="flex-1 p-4 sm:p-8">{children}</main>
+        <main className="relative flex-1 p-4 sm:p-8">
+          <div className="mb-4 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setTheme(isDark ? 'light' : 'dark')}
+              className="min-h-[36px] rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold shadow-sm hover:border-[var(--accent)]"
+            >
+              {isDark ? '☀ Light' : '☾ Dark'}
+            </button>
+          </div>
+          {children}
+        </main>
       </div>
     </div>
   )
