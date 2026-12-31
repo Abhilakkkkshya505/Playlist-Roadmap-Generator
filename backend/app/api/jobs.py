@@ -5,11 +5,12 @@ from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.ai.provider import AIProvider, FakeAIProvider, GroqAIProvider
+from app.core.security import RateLimiter
 from app.extraction.extractor import PlaylistExtractor, YtDlpPlaylistExtractor
 from app.extraction.models import ExcludedVideo, ExtractionError
 from app.roadmap.generator import generate_roadmap
@@ -19,7 +20,10 @@ router = APIRouter(prefix="/api")
 
 
 class CreateRoadmapRequest(BaseModel):
-    url: str
+    url: str = Field(min_length=10, max_length=500)
+
+
+_roadmap_limiter = RateLimiter(max_requests=5, window_seconds=60)
 
 
 class ApiError(BaseModel):
@@ -126,7 +130,12 @@ def _run_job(job_id: str, extractor: PlaylistExtractor, ai: AIProvider) -> None:
 
 
 @router.post("/roadmaps", status_code=202)
-def create_roadmap(req: CreateRoadmapRequest, background_tasks: BackgroundTasks) -> dict[str, str]:
+def create_roadmap(
+    req: CreateRoadmapRequest,
+    request: Request,
+    background_tasks: BackgroundTasks,
+) -> dict[str, str]:
+    _roadmap_limiter.check(request)
     job = job_store.create(req.url)
     background_tasks.add_task(_run_job, job.job_id, get_extractor(), get_ai_provider())
     return {"jobId": job.job_id}

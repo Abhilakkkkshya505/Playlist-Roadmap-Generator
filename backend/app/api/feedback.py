@@ -2,10 +2,13 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from app.core.security import RateLimiter
+
 router = APIRouter(prefix="/api")
+_feedback_limiter = RateLimiter(max_requests=5, window_seconds=60)
 
 _DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 _FEEDBACK_FILE = _DATA_DIR / "feedback.jsonl"
@@ -19,7 +22,8 @@ class FeedbackRequest(BaseModel):
 
 
 @router.post("/feedback", status_code=201)
-def submit_feedback(req: FeedbackRequest) -> dict[str, str]:
+def submit_feedback(req: FeedbackRequest, request: Request) -> dict[str, str]:
+    _feedback_limiter.check(request)
     if req.website.strip():
         raise HTTPException(status_code=400, detail="Invalid submission.")
 
