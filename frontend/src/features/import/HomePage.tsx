@@ -104,7 +104,9 @@ export function HomePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-8 py-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-extrabold tracking-tight">Turn any YouTube playlist into a study roadmap</h1>
+        <h1 className="font-display text-4xl tracking-tight sm:text-5xl">
+          Turn any YouTube playlist into a <span className="rounded-lg bg-amber-300/80 px-2 text-slate-950">study roadmap</span>
+        </h1>
         <p className="text-sm text-[var(--muted)]">
           Paste a playlist URL to get topic phases, AI-generated takeaways, practice tasks, and a live day-by-day schedule.
         </p>
