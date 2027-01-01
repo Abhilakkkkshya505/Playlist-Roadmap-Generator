@@ -14,14 +14,24 @@ class AIProvider(Protocol):
     def generate_structured(self, prompt: str, response_model: type[T]) -> T: ...
 
 
-class GroqAIProvider:
-    def __init__(self, api_key: str, model: str = "openai/gpt-oss-20b") -> None:
+class OpenAICompatibleAIProvider:
+    """Base provider for OpenAI-compatible chat/completions JSON endpoints."""
+
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        endpoint: str,
+        key_name: str,
+    ) -> None:
         self._api_key = api_key
         self._model = model
+        self._endpoint = endpoint
+        self._key_name = key_name
 
     def generate_structured(self, prompt: str, response_model: type[T]) -> T:
         if not self._api_key:
-            raise RuntimeError("GROQ_API_KEY is not configured.")
+            raise RuntimeError(f"{self._key_name} is not configured.")
 
         schema_json = json.dumps(response_model.model_json_schema())
         system_msg = (
@@ -35,7 +45,7 @@ class GroqAIProvider:
         for attempt in range(3):
             with httpx.Client(timeout=45.0) as client:
                 res = client.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
+                    self._endpoint,
                     headers={"Authorization": f"Bearer {self._api_key}"},
                     json={
                         "model": self._model,
@@ -65,6 +75,47 @@ class GroqAIProvider:
         )
         content = data["choices"][0]["message"]["content"]
         return response_model.model_validate_json(content)
+
+
+class GroqAIProvider(OpenAICompatibleAIProvider):
+    def __init__(self, api_key: str, model: str = "openai/gpt-oss-20b") -> None:
+        super().__init__(
+            api_key=api_key,
+            model=model,
+            endpoint="https://api.groq.com/openai/v1/chat/completions",
+            key_name="GROQ_API_KEY",
+        )
+
+
+class GeminiAIProvider(OpenAICompatibleAIProvider):
+    def __init__(self, api_key: str, model: str = "gemini-2.5-flash-lite") -> None:
+        super().__init__(
+            api_key=api_key,
+            model=model,
+            endpoint="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            key_name="GEMINI_API_KEY",
+        )
+
+
+class FallbackAIProvider:
+    """Try providers in order, falling back on rate limits or transient HTTP errors."""
+
+    def __init__(self, providers: list[AIProvider]) -> None:
+        self._providers = providers
+
+    def generate_structured(self, prompt: str, response_model: type[T]) -> T:
+        last_exc: Exception | None = None
+        for idx, provider in enumerate(self._providers):
+            try:
+                return provider.generate_structured(prompt, response_model)
+            except Exception as exc:
+                last_exc = exc
+                if idx < len(self._providers) - 1:
+                    logger.warning("ai_provider_fallback idx=%d err=%s", idx, exc)
+                    continue
+                raise
+        assert last_exc is not None
+        raise last_exc
 
 
 class FakeAIProvider:

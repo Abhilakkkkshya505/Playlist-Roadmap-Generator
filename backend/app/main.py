@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     ai_provider: str = "groq"
     ai_model: str = "openai/gpt-oss-20b"
     groq_api_key: str = ""
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash-lite"
     max_playlist_videos: int = 300
     supabase_url: str = ""
     supabase_service_role_key: str = ""

@@ -9,7 +9,13 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.ai.provider import AIProvider, FakeAIProvider, GroqAIProvider
+from app.ai.provider import (
+    AIProvider,
+    FakeAIProvider,
+    FallbackAIProvider,
+    GeminiAIProvider,
+    GroqAIProvider,
+)
 from app.core.security import RateLimiter
 from app.extraction.extractor import PlaylistExtractor, YtDlpPlaylistExtractor
 from app.extraction.models import ExcludedVideo, ExtractionError
@@ -88,14 +94,91 @@ def get_transcript_provider() -> TranscriptProvider:
     return CachedTranscriptProvider(YtDlpTranscriptProvider())
 
 
+def _supabase_headers() -> dict[str, str]:
+    from app.main import settings
+
+    return {
+        "apikey": settings.supabase_service_role_key,
+        "Authorization": f"Bearer {settings.supabase_service_role_key}",
+        "Content-Type": "application/json",
+    }
+
+
+def _load_cached_roadmap(playlist_id: str) -> Roadmap | None:
+    from app.main import settings
+
+    if not settings.supabase_url or not settings.supabase_service_role_key:
+        return None
+    try:
+        import httpx
+
+        url = f"{settings.supabase_url.rstrip('/')}/rest/v1/playlist_cache"
+        res = httpx.get(
+            url,
+            headers=_supabase_headers(),
+            params={
+                "playlist_id": f"eq.{playlist_id}",
+                "schema_version": "eq.2",
+                "select": "roadmap",
+                "limit": "1",
+            },
+            timeout=5.0,
+        )
+        if res.status_code == 200:
+            rows = res.json()
+            if rows and isinstance(rows, list) and rows[0].get("roadmap"):
+                return Roadmap.model_validate(rows[0]["roadmap"])
+    except Exception as exc:  # noqa: BLE001
+        import logging
+
+        logging.getLogger(__name__).warning("playlist_cache_load_failed err=%s", exc)
+    return None
+
+
+def _save_cached_roadmap(playlist_id: str, roadmap: Roadmap) -> None:
+    from app.main import settings
+
+    if not settings.supabase_url or not settings.supabase_service_role_key:
+        return
+    try:
+        import httpx
+
+        url = f"{settings.supabase_url.rstrip('/')}/rest/v1/playlist_cache"
+        headers = {**_supabase_headers(), "Prefer": "resolution=merge-duplicates"}
+        httpx.post(
+            url,
+            headers=headers,
+            json={
+                "playlist_id": playlist_id,
+                "schema_version": 2,
+                "roadmap": roadmap.model_dump(mode="json"),
+            },
+            timeout=5.0,
+        )
+    except Exception as exc:  # noqa: BLE001
+        import logging
+
+        logging.getLogger(__name__).warning("playlist_cache_save_failed err=%s", exc)
+
+
 def get_ai_provider() -> AIProvider:
     from app.main import settings
 
     if settings.ai_provider == "fake":
         return FakeAIProvider()
-    if not settings.groq_api_key:
-        raise RuntimeError("GROQ_API_KEY is not configured on the server.")
-    return GroqAIProvider(api_key=settings.groq_api_key, model=settings.ai_model)
+
+    providers: list[AIProvider] = []
+    if settings.gemini_api_key:
+        providers.append(
+            GeminiAIProvider(api_key=settings.gemini_api_key, model=settings.gemini_model)
+        )
+    if settings.groq_api_key:
+        providers.append(
+            GroqAIProvider(api_key=settings.groq_api_key, model=settings.ai_model)
+        )
+    if not providers:
+        raise RuntimeError("No AI provider key is configured on the server.")
+    return providers[0] if len(providers) == 1 else FallbackAIProvider(providers)
 
 
 def _run_job(
@@ -114,6 +197,14 @@ def _run_job(
         playlist = extractor.extract(job.url)
         job.excluded_videos = playlist.excluded
 
+        cached = _load_cached_roadmap(playlist.playlist_id)
+        if cached is not None:
+            job.roadmap = cached
+            job.status = "done"
+            job.stage = "done"
+            job.message = "Roadmap ready (cached)"
+            return
+
         def on_progress(stage: str, msg: str) -> None:
             job.stage = stage
             job.message = msg
@@ -124,6 +215,7 @@ def _run_job(
             on_progress=on_progress,
             transcript_provider=transcript_provider,
         )
+        _save_cached_roadmap(playlist.playlist_id, roadmap)
         job.roadmap = roadmap
         job.status = "done"
         job.stage = "done"
