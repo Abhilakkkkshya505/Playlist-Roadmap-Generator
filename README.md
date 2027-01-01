@@ -440,7 +440,7 @@ Set the environment variables from [Configuration](#configuration) in your Verce
 - Progress is stored per browser and does not sync across devices.
 - `InMemoryJobStore` assumes a single backend process; job records expire after 1 hour.
 - `POST /api/feedback` writes to `backend/data/feedback.jsonl`, which is ephemeral on serverless hosts like Vercel.
-- Legal pages (`/privacy`, `/terms`) and `SECURITY.md` contain operator placeholders (`[OPERATOR_NAME]`, `[CONTACT_EMAIL]`, etc.) that must be replaced before a commercial public launch.
+- Legal pages (`/privacy`, `/terms`) and `SECURITY.md` are marked as drafts needing review by a qualified lawyer before a commercial public launch.
 
 ---
 

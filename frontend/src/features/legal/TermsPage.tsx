@@ -14,7 +14,7 @@ export function TermsPage() {
       <header className="space-y-2">
         <h1 className="font-display text-4xl sm:text-5xl">Terms of Service</h1>
         <p className="text-xs text-[var(--muted)]">
-          Effective Date: [EFFECTIVE_DATE] · Last Updated: [EFFECTIVE_DATE] · Operator: [OPERATOR_NAME], [CITY], India
+          Effective Date: 1 January 2027 · Last Updated: 1 January 2027 · Operator: Abhilakshya Kumar, Faridabad, India
         </p>
       </header>
 
@@ -22,7 +22,7 @@ export function TermsPage() {
         <section className="space-y-2">
           <h2 className="text-base font-bold">1. Acceptance of Terms</h2>
           <p className="text-[var(--muted)]">
-            By accessing or using Playlist Roadmap Generator (the &ldquo;Service&rdquo;), operated by [OPERATOR_NAME], you agree to be bound by these Terms of Service and our{' '}
+            By accessing or using Playlist Roadmap Generator (the &ldquo;Service&rdquo;), operated by Abhilakshya Kumar, you agree to be bound by these Terms of Service and our{' '}
             <Link to="/privacy" className="text-[var(--accent)] hover:underline">
               Privacy Policy
             </Link>
@@ -77,7 +77,7 @@ export function TermsPage() {
         <section className="space-y-2">
           <h2 className="text-base font-bold">8. Limitation of Liability</h2>
           <p className="text-[var(--muted)]">
-            To the maximum extent permitted by applicable law, [OPERATOR_NAME] shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or loss of local browser data, arising from your use of or inability to use the Service.
+            To the maximum extent permitted by applicable law, Abhilakshya Kumar shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or loss of local browser data, arising from your use of or inability to use the Service.
           </p>
         </section>
 
@@ -91,10 +91,10 @@ export function TermsPage() {
         <section className="space-y-2">
           <h2 className="text-base font-bold">10. Governing Law &amp; Contact</h2>
           <p className="text-[var(--muted)]">
-            These Terms are governed by the laws of <strong>India</strong>, and any disputes shall be subject to the competent courts in [CITY], India.
+            These Terms are governed by the laws of <strong>India</strong>, and any disputes shall be subject to the competent courts in Faridabad, India.
           </p>
           <p className="text-[var(--muted)]">
-            <strong>Contact:</strong> [OPERATOR_NAME] · [CONTACT_EMAIL] · [ADDRESS], [CITY], India
+            <strong>Contact:</strong> Abhilakshya Kumar · itsabhilakshya@gmail.com · Faridabad, Haryana, India
           </p>
         </section>
       </div>
