@@ -149,6 +149,50 @@ const ROUTES = [
         <p>Tackle 100+ video DSA playlists without burning out. Split long lectures across days, track progress, and hit your interview prep deadline.</p>
       </main>`,
   },
+  {
+    route: '/guides',
+    title: 'Study Guides &amp; Roadmaps — Playlist Roadmap Generator',
+    description:
+      'Practical guides on finishing YouTube courses, escaping tutorial hell, and building effective study schedules.',
+    bodyHtml: `
+      <main>
+        <h1>Study Guides</h1>
+        <p>Actionable playbooks for finishing YouTube courses and building consistent study habits.</p>
+      </main>`,
+  },
+  {
+    route: '/guides/how-to-finish-youtube-playlist',
+    title: 'How to Actually Finish a 50-Video YouTube Playlist (Without Quitting) — Playlist Roadmap Generator',
+    description:
+      'A practical, time-boxed system to turn long YouTube courses into daily study blocks with playback-speed math and active practice.',
+    bodyHtml: `
+      <main>
+        <h1>How to Actually Finish a 50-Video YouTube Playlist (Without Quitting)</h1>
+        <p>Calculate real time at your playback speed, split long videos across days, and practice after every video.</p>
+      </main>`,
+  },
+  {
+    route: '/guides/escape-tutorial-hell',
+    title: 'How to Escape Tutorial Hell Using Practice Assignments — Playlist Roadmap Generator',
+    description:
+      'Why passive video watching creates an illusion of competence—and how Build, Debug, and Predict-Output tasks lock in what you learn.',
+    bodyHtml: `
+      <main>
+        <h1>How to Escape Tutorial Hell Using Practice Assignments</h1>
+        <p>Alternate between Build, Debug, Predict Output, and Explain tasks after every video.</p>
+      </main>`,
+  },
+  {
+    route: '/guides/notion-vs-playlist-roadmap',
+    title: 'Notion Course Tracker vs Automated Playlist Roadmap Generator — Playlist Roadmap Generator',
+    description:
+      'An honest comparison between manual Notion playlist databases and automated YouTube playlist scheduling.',
+    bodyHtml: `
+      <main>
+        <h1>Notion Course Tracker vs Automated Playlist Roadmap Generator</h1>
+        <p>Compare manual Notion databases with automated playlist extraction, video splitting, and .ics calendar export.</p>
+      </main>`,
+  },
 ]
 
 for (const item of ROUTES) {

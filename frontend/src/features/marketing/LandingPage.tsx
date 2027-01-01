@@ -484,6 +484,7 @@ export function LandingPage() {
 
       <footer className="border-t border-[var(--glass-border)] py-8 text-center text-xs text-[var(--muted)]">
         <div className="flex flex-wrap justify-center gap-6">
+          <Link to="/guides" className="hover:text-[var(--ink)]">Guides</Link>
           <Link to="/about" className="hover:text-[var(--ink)]">About</Link>
           <Link to="/faq" className="hover:text-[var(--ink)]">FAQ</Link>
           <Link to="/privacy" className="hover:text-[var(--ink)]">Privacy Policy</Link>

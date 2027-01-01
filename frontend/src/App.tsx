@@ -14,6 +14,8 @@ const PrivacyPage = lazy(() => import('./features/legal/PrivacyPage').then((m) =
 const TermsPage = lazy(() => import('./features/legal/TermsPage').then((m) => ({ default: m.TermsPage })))
 const NotFoundPage = lazy(() => import('./features/legal/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 const SeoLandingPage = lazy(() => import('./features/marketing/SeoLandingPage').then((m) => ({ default: m.SeoLandingPage })))
+const GuidesIndexPage = lazy(() => import('./features/marketing/GuidesPage').then((m) => ({ default: m.GuidesIndexPage })))
+const GuideDetailPage = lazy(() => import('./features/marketing/GuidesPage').then((m) => ({ default: m.GuideDetailPage })))
 import { SEO_LANDING_PAGES } from './features/marketing/seoPages'
 
 const queryClient = new QueryClient()
@@ -29,6 +31,8 @@ export default function App() {
             <Route path="/faq" element={<FaqPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/guides" element={<GuidesIndexPage />} />
+            <Route path="/guides/:slug" element={<GuideDetailPage />} />
             {SEO_LANDING_PAGES.map((cfg) => (
               <Route key={cfg.path} path={cfg.path} element={<SeoLandingPage config={cfg} />} />
             ))}
