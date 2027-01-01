@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Show, SignInButton, SignOutButton, UserButton, useClerk, useUser } from '@clerk/react'
 import { useAppStore } from '../../app/store'
+import { useSeoMeta } from '../../app/useSeoMeta'
 import { STORAGE_SCHEMA_VERSION } from '../../storage/repository'
 import type { ThemeMode } from '../../storage/preferences'
 
@@ -160,6 +161,11 @@ function GuestOnlyAccountSection() {
 }
 
 export function SettingsPage() {
+  useSeoMeta({
+    title: 'Settings — Playlist Roadmap Generator',
+    description: 'Manage your account, appearance, and local backup data.',
+    noIndex: true,
+  })
   const { theme, setTheme, roadmaps, importBackup, deleteRoadmap } = useAppStore()
   const location = useLocation()
   const navigate = useNavigate()

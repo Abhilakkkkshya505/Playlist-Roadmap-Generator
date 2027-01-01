@@ -1,0 +1,16 @@
+# Playlist Roadmap Generator
+
+> Free, open-source AI study planner that turns any public or unlisted YouTube playlist into a structured learning roadmap, practical assignments, and an adaptive day-by-day schedule.
+
+## Key Pages
+- [Home](https://playlist-roadmap-generator.vercel.app/): Overview, features, and feedback
+- [App](https://playlist-roadmap-generator.vercel.app/app): Paste a YouTube playlist URL to generate a roadmap
+- [FAQ](https://playlist-roadmap-generator.vercel.app/faq): Common questions about storage, limits, and scheduling
+- [Privacy](https://playlist-roadmap-generator.vercel.app/privacy): Local-first IndexedDB privacy policy
+- [Terms](https://playlist-roadmap-generator.vercel.app/terms): Terms of service
+- [Source Code](https://github.com/Abhilakkkkshya505/Playlist-Roadmap-Generator): MIT-licensed repository
+
+## Core Facts
+- Supports public and unlisted YouTube playlists (up to 300 videos; excludes Mixes `RD...`, private, and deleted videos).
+- Progress is stored locally in the user's browser (IndexedDB). No account is required.
+- Built with React, Vite, TypeScript, FastAPI, Gemini/Groq, and Supabase.

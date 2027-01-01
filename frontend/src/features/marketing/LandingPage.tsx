@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { SignInButton, Show, UserButton } from '@clerk/react'
 import { useAppStore } from '../../app/store'
+import { useSeoMeta } from '../../app/useSeoMeta'
 import Textmorph from '../../components/originkit/ui/textmorph'
 
 interface PublicFeedbackItem {
@@ -58,6 +59,11 @@ export const FAQ_ITEMS = [
 ]
 
 export function LandingPage() {
+  useSeoMeta({
+    title: 'Playlist Roadmap Generator — Free YouTube Study Planner & AI Course Scheduler',
+    description: 'Turn any YouTube playlist into a structured study roadmap. Get topic phases, hands-on practice assignments, playback-speed scheduling, and calendar export—free, no login required.',
+    canonicalPath: '/',
+  })
   const { theme, setTheme } = useAppStore()
   const isDark =
     theme === 'dark' ||

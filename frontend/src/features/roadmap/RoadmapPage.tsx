@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAppStore } from '../../app/store'
+import { useSeoMeta } from '../../app/useSeoMeta'
 import {
   DAYS_PER_PAGE,
   clampPage,
@@ -43,6 +44,11 @@ function smartAssignment(title: string): string {
 }
 
 export function RoadmapPage() {
+  useSeoMeta({
+    title: 'Your Roadmap — Playlist Roadmap Generator',
+    description: 'Your personal YouTube playlist study roadmap stored locally in this browser.',
+    noIndex: true,
+  })
   const { id } = useParams<{ id: string }>()
   const {
     roadmaps,

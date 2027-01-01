@@ -1,6 +1,12 @@
 import { Link } from 'react-router-dom'
+import { useSeoMeta } from '../../app/useSeoMeta'
 
 export function PrivacyPage() {
+  useSeoMeta({
+    title: 'Privacy Policy — Playlist Roadmap Generator',
+    description: 'How Playlist Roadmap Generator handles local-first IndexedDB storage, AI processing, optional sign-in, and feedback data.',
+    canonicalPath: '/privacy',
+  })
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-12 text-xs leading-relaxed sm:text-sm">
       <Link to="/" className="font-semibold text-[var(--accent)] hover:underline">

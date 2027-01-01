@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /roadmap/
+Disallow: /settings
+
+Sitemap: https://playlist-roadmap-generator.vercel.app/sitemap.xml

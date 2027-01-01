@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '../../app/store'
+import { useSeoMeta } from '../../app/useSeoMeta'
 import { computeSchedule } from '../../domain/scheduler'
 import type { Roadmap } from '../../domain/types'
 
@@ -61,6 +62,11 @@ function mapApiRoadmap(raw: Record<string, unknown>): Roadmap {
 }
 
 export function HomePage() {
+  useSeoMeta({
+    title: 'Generate a Study Roadmap — Playlist Roadmap Generator',
+    description: 'Paste any public or unlisted YouTube playlist URL to generate topic phases, practice assignments, and a daily study schedule.',
+    canonicalPath: '/app',
+  })
   const [url, setUrl] = useState('')
   const [stage, setStage] = useState<string | null>(null)
   const [statusMsg, setStatusMsg] = useState('')

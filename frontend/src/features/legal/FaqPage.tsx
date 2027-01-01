@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom'
 import { FAQ_ITEMS } from '../marketing/LandingPage'
+import { useSeoMeta } from '../../app/useSeoMeta'
 
 export function FaqPage() {
+  useSeoMeta({
+    title: 'FAQ — Playlist Roadmap Generator',
+    description: 'Answers to common questions about YouTube playlist extraction, AI assignments, scheduling, privacy, and data deletion.',
+    canonicalPath: '/faq',
+  })
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-12">
       <Link to="/" className="text-xs font-semibold text-[var(--accent)]">← Back to Home</Link>

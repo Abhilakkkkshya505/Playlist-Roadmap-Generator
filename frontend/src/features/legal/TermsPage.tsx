@@ -1,6 +1,12 @@
 import { Link } from 'react-router-dom'
+import { useSeoMeta } from '../../app/useSeoMeta'
 
 export function TermsPage() {
+  useSeoMeta({
+    title: 'Terms of Service — Playlist Roadmap Generator',
+    description: 'Terms of Service for Playlist Roadmap Generator.',
+    canonicalPath: '/terms',
+  })
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-12 text-xs leading-relaxed sm:text-sm">
       <Link to="/" className="font-semibold text-[var(--accent)] hover:underline">
