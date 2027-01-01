@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAppStore } from '../../app/store'
 import { useSeoMeta } from '../../app/useSeoMeta'
 import { computeSchedule } from '../../domain/scheduler'
@@ -67,7 +67,8 @@ export function HomePage() {
     description: 'Paste any public or unlisted YouTube playlist URL to generate topic phases, practice assignments, and a daily study schedule.',
     canonicalPath: '/app',
   })
-  const [url, setUrl] = useState('')
+  const [searchParams] = useSearchParams()
+  const [url, setUrl] = useState(() => searchParams.get('url') ?? '')
   const [stage, setStage] = useState<string | null>(null)
   const [statusMsg, setStatusMsg] = useState('')
   const [error, setError] = useState<string | null>(null)

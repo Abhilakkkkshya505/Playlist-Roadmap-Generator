@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { SignInButton, Show, UserButton } from '@clerk/react'
 import { useAppStore } from '../../app/store'
 import { useSeoMeta } from '../../app/useSeoMeta'
@@ -69,6 +69,8 @@ export function LandingPage() {
     theme === 'dark' ||
     (theme === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches)
 
+  const navigate = useNavigate()
+  const [heroUrl, setHeroUrl] = useState('')
   const [rating, setRating] = useState(5)
   const [message, setMessage] = useState('')
   const [displayName, setDisplayName] = useState('')
@@ -203,20 +205,52 @@ export function LandingPage() {
           <p className="mx-auto max-w-xl text-sm text-[var(--muted)] sm:text-base">
             Paste any YouTube playlist link and get topic phases, practice tasks, and a live day-by-day schedule that adapts when life gets busy.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link
-              to="/app"
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--ink)] px-6 text-sm font-semibold text-[var(--bg)] shadow-sm transition hover:opacity-90"
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              const trimmed = heroUrl.trim()
+              navigate(trimmed ? `/app?url=${encodeURIComponent(trimmed)}` : '/app')
+            }}
+            className="mx-auto flex max-w-xl flex-col gap-2 sm:flex-row"
+          >
+            <input
+              type="url"
+              value={heroUrl}
+              onChange={(e) => setHeroUrl(e.target.value)}
+              placeholder="Paste any YouTube playlist URL..."
+              aria-label="YouTube playlist URL"
+              className="min-h-[44px] flex-1 rounded-xl border border-[var(--glass-border)] bg-[var(--surface)] px-4 text-sm outline-none focus:border-[var(--accent)]"
+            />
+            <button
+              type="submit"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--ink)] px-6 text-sm font-semibold text-[var(--bg)] shadow-sm transition hover:opacity-90"
             >
-              Get started
-            </Link>
-            <a
-              href="#how-it-works"
-              className="glass-panel inline-flex min-h-[44px] items-center rounded-xl px-5 text-sm font-semibold text-[var(--ink)] transition hover:border-[var(--accent)]"
-            >
+              Generate Free Roadmap
+            </button>
+          </form>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--muted)]">
+            <span>Try a sample:</span>
+            {[
+              { label: 'HTML & CSS', url: 'https://www.youtube.com/playlist?list=PLZPZq0r_RZOOxqHgOzPyCzIl4AJjXbCYt' },
+              { label: 'Python', url: 'https://www.youtube.com/playlist?list=PLsyeobzWxl7poL9JTVyndKe62ieoN-MZ3' },
+              { label: 'C++ DSA', url: 'https://www.youtube.com/playlist?list=PLfqMhTWNBTe137I_EPQd34TsgV6IO55pt' },
+            ].map((s) => (
+              <button
+                key={s.label}
+                type="button"
+                onClick={() => navigate(`/app?url=${encodeURIComponent(s.url)}`)}
+                className="rounded-lg border border-[var(--glass-border)] px-2.5 py-1 font-medium text-[var(--ink)] hover:border-[var(--accent)]"
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-[var(--muted)]">
+            Free · No sign-up required · Local-first privacy ·{' '}
+            <a href="#how-it-works" className="underline hover:text-[var(--ink)]">
               How it works
             </a>
-          </div>
+          </p>
 
           {/* Live Roadmap Preview */}
           <div className="glass-panel mx-auto mt-8 max-w-3xl rounded-2xl p-5 text-left shadow-lg">
@@ -449,7 +483,8 @@ export function LandingPage() {
       </main>
 
       <footer className="border-t border-[var(--glass-border)] py-8 text-center text-xs text-[var(--muted)]">
-        <div className="flex justify-center gap-6">
+        <div className="flex flex-wrap justify-center gap-6">
+          <Link to="/about" className="hover:text-[var(--ink)]">About</Link>
           <Link to="/faq" className="hover:text-[var(--ink)]">FAQ</Link>
           <Link to="/privacy" className="hover:text-[var(--ink)]">Privacy Policy</Link>
           <Link to="/terms" className="hover:text-[var(--ink)]">Terms</Link>
