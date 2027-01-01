@@ -6,13 +6,21 @@ import {
   validateBackup,
   type StoredRoadmap,
 } from '../storage/repository'
+import {
+  applyPreferencesToDom,
+  loadPreferences,
+  savePreferences,
+  type AppPreferences,
+  type ThemeMode,
+} from '../storage/preferences'
 
-export type ThemeMode = 'system' | 'light' | 'dark'
+export type { ThemeMode }
 
 interface AppState {
   roadmaps: StoredRoadmap[]
   loaded: boolean
   theme: ThemeMode
+  preferences: AppPreferences
   loadAll: () => Promise<void>
   addRoadmap: (roadmap: Roadmap) => Promise<void>
   toggleVideo: (roadmapId: string, itemId: string) => Promise<void>
@@ -20,28 +28,21 @@ interface AppState {
   toggleSkip: (roadmapId: string, itemId: string) => Promise<void>
   setPracticeMinutes: (roadmapId: string, itemId: string, minutes: number) => Promise<void>
   updateSettings: (roadmapId: string, patch: Partial<PlanSettings>) => Promise<void>
+  resetRoadmapProgress: (roadmapId: string) => Promise<void>
   deleteRoadmap: (roadmapId: string) => Promise<void>
   importBackup: (raw: unknown) => Promise<number>
   setTheme: (theme: ThemeMode) => void
+  updatePreferences: (patch: Partial<AppPreferences>) => void
 }
 
-function applyTheme(theme: ThemeMode) {
-  const root = document.documentElement
-  if (theme === 'system') {
-    root.removeAttribute('data-mode')
-  } else {
-    root.setAttribute('data-mode', theme)
-  }
-  localStorage.setItem('playlist-roadmap-theme', theme)
-}
-
-const savedTheme = (localStorage.getItem('playlist-roadmap-theme') as ThemeMode | null) ?? 'system'
-applyTheme(savedTheme)
+const initialPrefs = loadPreferences()
+applyPreferencesToDom(initialPrefs)
 
 export const useAppStore = create<AppState>((set, get) => ({
   roadmaps: [],
   loaded: false,
-  theme: savedTheme,
+  theme: initialPrefs.theme,
+  preferences: initialPrefs,
 
   loadAll: async () => {
     const list = await repository.list()
@@ -153,6 +154,20 @@ export const useAppStore = create<AppState>((set, get) => ({
     }))
   },
 
+  resetRoadmapProgress: async (roadmapId) => {
+    const rec = get().roadmaps.find((r) => r.roadmap.id === roadmapId)
+    if (!rec) return
+    const nextRec: StoredRoadmap = {
+      ...rec,
+      progress: {},
+      updatedAt: new Date().toISOString(),
+    }
+    await repository.save(nextRec)
+    set((s) => ({
+      roadmaps: s.roadmaps.map((r) => (r.roadmap.id === roadmapId ? nextRec : r)),
+    }))
+  },
+
   deleteRoadmap: async (roadmapId) => {
     await repository.remove(roadmapId)
     set((s) => ({
@@ -170,7 +185,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   setTheme: (theme) => {
-    applyTheme(theme)
-    set({ theme })
+    get().updatePreferences({ theme })
+  },
+
+  updatePreferences: (patch) => {
+    const next: AppPreferences = { ...get().preferences, ...patch, schemaVersion: 2 }
+    savePreferences(next)
+    applyPreferencesToDom(next)
+    set({ preferences: next, theme: next.theme })
   },
 }))
