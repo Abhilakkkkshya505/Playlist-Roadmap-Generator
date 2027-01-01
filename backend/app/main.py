@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     ai_model: str = "openai/gpt-oss-20b"
     groq_api_key: str = ""
     max_playlist_videos: int = 300
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
 
 
 settings = Settings()

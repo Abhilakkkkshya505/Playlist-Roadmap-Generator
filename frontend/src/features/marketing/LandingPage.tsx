@@ -1,8 +1,24 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { SignInButton, Show, UserButton } from '@clerk/react'
 import { useAppStore } from '../../app/store'
 import Textmorph from '../../components/originkit/ui/textmorph'
+
+interface PublicFeedbackItem {
+  rating: number
+  message: string
+  display_name: string | null
+  created_at: string
+}
+
+interface PublicFeedbackResponse {
+  items: PublicFeedbackItem[]
+  total: number
+  average_rating: number | null
+  has_more: boolean
+}
+
+const FEEDBACK_PAGE_SIZE = 6
 
 const hasClerk = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
 
@@ -49,26 +65,78 @@ export function LandingPage() {
 
   const [rating, setRating] = useState(5)
   const [message, setMessage] = useState('')
+  const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
+  const [allowPublic, setAllowPublic] = useState(false)
   const [website, setWebsite] = useState('')
   const [fbStatus, setFbStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [fbError, setFbError] = useState<string | null>(null)
+
+  const [publicItems, setPublicItems] = useState<PublicFeedbackItem[]>([])
+  const [publicTotal, setPublicTotal] = useState(0)
+  const [publicAvg, setPublicAvg] = useState<number | null>(null)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingPublic, setLoadingPublic] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+
+  async function fetchPublicFeedback(offset: number, append: boolean) {
+    try {
+      const res = await fetch(`/api/feedback?limit=${FEEDBACK_PAGE_SIZE}&offset=${offset}`)
+      if (!res.ok) throw new Error('Failed to load feedback')
+      const data = (await res.json()) as PublicFeedbackResponse
+      setPublicItems((prev) => (append ? [...prev, ...data.items] : data.items))
+      setPublicTotal(data.total)
+      setPublicAvg(data.average_rating)
+      setHasMore(data.has_more)
+    } catch {
+      if (!append) setPublicItems([])
+    } finally {
+      setLoadingPublic(false)
+      setLoadingMore(false)
+    }
+  }
+
+  useEffect(() => {
+    void fetchPublicFeedback(0, false)
+  }, [])
 
   async function handleFeedback(e: FormEvent) {
     e.preventDefault()
-    if (message.trim().length < 3) return
+    if (fbStatus === 'sending') return
+    const trimmed = message.trim()
+    if (trimmed.length < 5 || trimmed.length > 1000) {
+      setFbStatus('error')
+      setFbError('Message must be between 5 and 1000 characters.')
+      return
+    }
     setFbStatus('sending')
+    setFbError(null)
     try {
       const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rating, message, email: email || null, website }),
+        body: JSON.stringify({
+          rating,
+          message: trimmed,
+          display_name: displayName.trim() || null,
+          email: email.trim() || null,
+          allow_public: allowPublic,
+          website,
+        }),
       })
-      if (!res.ok) throw new Error('Failed')
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => null)) as { detail?: string | { message?: string } } | null
+        const detail = typeof errBody?.detail === 'string' ? errBody.detail : errBody?.detail?.message
+        throw new Error(detail ?? 'Could not send feedback. Please try again.')
+      }
       setFbStatus('sent')
       setMessage('')
+      setDisplayName('')
       setEmail('')
-    } catch {
+      setAllowPublic(false)
+    } catch (err) {
       setFbStatus('error')
+      setFbError(err instanceof Error ? err.message : 'Could not send feedback. Please try again.')
     }
   }
 
@@ -236,6 +304,61 @@ export function LandingPage() {
           </div>
         </section>
 
+        {/* What users say */}
+        <section id="reviews" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="font-display text-3xl">What users say</h2>
+              {publicTotal > 0 && publicAvg !== null && (
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  Average rating: <strong className="text-[var(--ink)]">{publicAvg} / 5</strong> from {publicTotal} public{' '}
+                  {publicTotal === 1 ? 'review' : 'reviews'}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {loadingPublic ? (
+            <div className="glass-panel rounded-2xl p-6 text-xs text-[var(--muted)]">Loading public feedback...</div>
+          ) : publicItems.length === 0 ? (
+            <div className="glass-panel rounded-2xl p-6 text-xs text-[var(--muted)]">
+              No public reviews yet. Be the first to share your feedback below and opt in to display it publicly.
+            </div>
+          ) : (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {publicItems.map((item, idx) => (
+                  <article key={`${item.created_at}-${idx}`} className="glass-panel flex flex-col gap-2 rounded-2xl p-5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-amber-500">{'★'.repeat(item.rating)}{'☆'.repeat(5 - item.rating)}</span>
+                      <span className="text-[11px] text-[var(--muted)]">{item.created_at.slice(0, 10)}</span>
+                    </div>
+                    <p className="text-xs leading-relaxed text-[var(--ink)]">{item.message}</p>
+                    <div className="mt-auto pt-1 text-[11px] font-medium text-[var(--muted)]">
+                      {item.display_name || 'Anonymous learner'}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {hasMore && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    disabled={loadingMore}
+                    onClick={() => {
+                      setLoadingMore(true)
+                      void fetchPublicFeedback(publicItems.length, true)
+                    }}
+                    className="glass-panel min-h-[40px] rounded-xl px-5 text-xs font-semibold hover:border-[var(--accent)] disabled:opacity-50"
+                  >
+                    {loadingMore ? 'Loading...' : 'Load more'}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+
         {/* Feedback */}
         <section className="glass-panel rounded-2xl p-6">
           <h2 className="font-display text-3xl">Send feedback</h2>
@@ -258,20 +381,41 @@ export function LandingPage() {
             </div>
             <textarea
               required
-              minLength={3}
+              minLength={5}
+              maxLength={1000}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Your feedback..."
+              placeholder="Your feedback (5–1000 characters)..."
               rows={3}
               className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--surface)] p-3 text-xs outline-none focus:border-[var(--accent)]"
             />
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Optional email (if you'd like a reply)"
-              className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--surface)] px-3 py-2 text-xs outline-none focus:border-[var(--accent)]"
-            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                type="text"
+                maxLength={80}
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Optional name"
+                className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--surface)] px-3 py-2 text-xs outline-none focus:border-[var(--accent)]"
+              />
+              <input
+                type="email"
+                maxLength={254}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Optional email (private, never shown publicly)"
+                className="w-full rounded-xl border border-[var(--glass-border)] bg-[var(--surface)] px-3 py-2 text-xs outline-none focus:border-[var(--accent)]"
+              />
+            </div>
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--muted)]">
+              <input
+                type="checkbox"
+                checked={allowPublic}
+                onChange={(e) => setAllowPublic(e.target.checked)}
+                className="h-4 w-4 rounded border-[var(--glass-border)]"
+              />
+              <span>Show my feedback publicly (after review)</span>
+            </label>
             <input
               type="text"
               value={website}
@@ -288,8 +432,12 @@ export function LandingPage() {
             >
               {fbStatus === 'sending' ? 'Sending...' : 'Submit feedback'}
             </button>
-            {fbStatus === 'sent' && <p className="text-xs text-emerald-500">Thank you! Feedback saved.</p>}
-            {fbStatus === 'error' && <p className="text-xs text-red-500">Could not send feedback. Please try again.</p>}
+            {fbStatus === 'sent' && (
+              <p className="text-xs text-emerald-500">Thank you! Your feedback has been submitted for review.</p>
+            )}
+            {fbStatus === 'error' && (
+              <p className="text-xs text-red-500">{fbError ?? 'Could not send feedback. Please try again.'}</p>
+            )}
           </form>
         </section>
       </main>

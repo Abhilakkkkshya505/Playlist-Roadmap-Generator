@@ -327,6 +327,8 @@ Open `http://localhost:5173`. Vite proxies `/api` requests to `http://localhost:
 | `AI_MODEL` | No | `openai/gpt-oss-20b` | Model ID sent to Groq chat completions |
 | `GROQ_API_KEY` | No | `""` | Server-side Groq API key (falls back to `FakeAIProvider` if empty/failing) |
 | `MAX_PLAYLIST_VIDEOS` | No | `300` | Maximum playlist entries allowed during extraction |
+| `SUPABASE_URL` | For feedback | `""` | Supabase project URL for storing/listing feedback |
+| `SUPABASE_SERVICE_ROLE_KEY` | For feedback | `""` | Server-only Supabase service role key (never expose to frontend) |
 
 ### Frontend (`frontend/.env`)
 
