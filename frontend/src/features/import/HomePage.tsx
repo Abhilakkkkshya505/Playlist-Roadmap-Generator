@@ -115,8 +115,8 @@ export function HomePage() {
       }
       ev.onerror = async () => {
         ev.close()
-        // Fallback to polling in case SSE stream timed out on serverless host
-        for (let attempt = 0; attempt < 20; attempt++) {
+        // Fallback to polling in case SSE stream timed out on serverless host (up to 3 min)
+        for (let attempt = 0; attempt < 90; attempt++) {
           await new Promise((r) => setTimeout(r, 2000))
           try {
             const jobRes = await fetch(`/api/jobs/${jobId}`)

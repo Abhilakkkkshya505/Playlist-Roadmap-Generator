@@ -42,6 +42,7 @@ class OpenAICompatibleAIProvider:
 
         start = time.monotonic()
         data: dict | None = None
+        last_parse_err: Exception | None = None
         for attempt in range(3):
             with httpx.Client(timeout=45.0) as client:
                 res = client.post(
@@ -57,24 +58,32 @@ class OpenAICompatibleAIProvider:
                         ],
                     },
                 )
-                if res.status_code == 429 and attempt < 2:
+                if res.status_code in {429, 500, 502, 503, 504} and attempt < 2:
                     time.sleep(2 * (attempt + 1))
                     continue
                 res.raise_for_status()
                 data = res.json()
-                break
-        assert data is not None
+            assert data is not None
 
-        elapsed_ms = int((time.monotonic() - start) * 1000)
-        usage = data.get("usage", {})
-        logger.info(
-            "ai_call model=%s latency_ms=%d total_tokens=%s",
-            self._model,
-            elapsed_ms,
-            usage.get("total_tokens"),
-        )
-        content = data["choices"][0]["message"]["content"]
-        return response_model.model_validate_json(content)
+            elapsed_ms = int((time.monotonic() - start) * 1000)
+            usage = data.get("usage", {})
+            logger.info(
+                "ai_call model=%s latency_ms=%d total_tokens=%s",
+                self._model,
+                elapsed_ms,
+                usage.get("total_tokens"),
+            )
+            content = data["choices"][0]["message"]["content"]
+            try:
+                return response_model.model_validate_json(content)
+            except Exception as exc:
+                last_parse_err = exc
+                if attempt < 2:
+                    logger.warning("ai_invalid_json_retry model=%s attempt=%d err=%s", self._model, attempt + 1, exc)
+                    continue
+                raise
+        assert last_parse_err is not None
+        raise last_parse_err
 
 
 class GroqAIProvider(OpenAICompatibleAIProvider):
