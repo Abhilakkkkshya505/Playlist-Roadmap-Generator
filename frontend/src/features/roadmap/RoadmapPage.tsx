@@ -1,6 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAppStore } from '../../app/store'
+import {
+  DAYS_PER_PAGE,
+  clampPage,
+  getInitialPagination,
+  getPageForDay,
+  getPaginationAfterProgressChange,
+  getVisiblePageDays,
+  stepActiveDay,
+} from '../../domain/dayPagination'
 import { computeSchedule } from '../../domain/scheduler'
 
 const HOURS_OPTIONS = [1, 2, 3, 4, 5, 6]
@@ -45,6 +54,11 @@ export function RoadmapPage() {
   const [showAllDays, setShowAllDays] = useState(false)
   const [planView, setPlanView] = useState<'normal' | 'calendar'>('normal')
   const [activeDayNumber, setActiveDayNumber] = useState(1)
+  const [currentPage, setCurrentPage] = useState(0)
+  const initializedIdRef = useRef<string | null>(null)
+  const prevCompletedRef = useRef<Set<string>>(new Set())
+  const pageStateRef = useRef({ page: 0, activeDayNumber: 1 })
+  pageStateRef.current = { page: currentPage, activeDayNumber }
 
   const record = roadmaps.find((r) => r.roadmap.id === id)
   const todayIso = new Date().toISOString().slice(0, 10)
@@ -54,6 +68,55 @@ export function RoadmapPage() {
     return computeSchedule(record.roadmap, record.progress, record.settings, todayIso)
   }, [record, todayIso])
 
+  const completedItemIds = useMemo(() => {
+    const done = new Set<string>()
+    for (const day of schedule?.days ?? []) {
+      for (const entry of day.entries) {
+        if (entry.completed) done.add(entry.itemId)
+      }
+    }
+    return done
+  }, [schedule])
+
+  useEffect(() => {
+    if (!record || !schedule || schedule.days.length === 0) return
+
+    if (initializedIdRef.current !== record.roadmap.id) {
+      initializedIdRef.current = record.roadmap.id
+      prevCompletedRef.current = new Set(completedItemIds)
+      const initial = getInitialPagination(schedule.days)
+      setActiveDayNumber(initial.activeDayNumber)
+      setCurrentPage(initial.page)
+      return
+    }
+
+    let newlyCompleted = false
+    let newlyUncompleted = false
+    for (const itemId of completedItemIds) {
+      if (!prevCompletedRef.current.has(itemId)) {
+        newlyCompleted = true
+        break
+      }
+    }
+    for (const itemId of prevCompletedRef.current) {
+      if (!completedItemIds.has(itemId)) {
+        newlyUncompleted = true
+        break
+      }
+    }
+    prevCompletedRef.current = new Set(completedItemIds)
+
+    if (!newlyCompleted && !newlyUncompleted) return
+
+    const next = getPaginationAfterProgressChange(
+      schedule.days,
+      pageStateRef.current,
+      newlyCompleted ? 'tick' : 'untick',
+    )
+    setCurrentPage(next.page)
+    setActiveDayNumber(next.activeDayNumber)
+  }, [record, schedule, completedItemIds])
+
   if (!record || !schedule) {
     return <div className="py-12 text-center text-sm text-[var(--muted)]">Roadmap not found.</div>
   }
@@ -61,6 +124,26 @@ export function RoadmapPage() {
   const { roadmap, progress, settings } = record
   const nextEntry = schedule.today?.entries[0] ?? schedule.days[0]?.entries[0]
   const nextItem = nextEntry ? roadmap.items.find((i) => i.id === nextEntry.itemId) : null
+  const clampedActiveDay = schedule.days.length > 0
+    ? Math.max(1, Math.min(schedule.days.length, activeDayNumber))
+    : 1
+  const visiblePage = getVisiblePageDays(schedule.days, currentPage)
+  const displayedDays = showAllDays ? schedule.days : visiblePage.days
+
+  const selectDay = (dayNumber: number) => {
+    setActiveDayNumber(dayNumber)
+    setCurrentPage(getPageForDay(schedule.days, dayNumber))
+  }
+
+  const handleStepDay = (delta: number) => {
+    const next = stepActiveDay(schedule.days, clampedActiveDay, delta)
+    setActiveDayNumber(next.activeDayNumber)
+    setCurrentPage(next.page)
+  }
+
+  const handlePageChange = (nextPage: number) => {
+    setCurrentPage(clampPage(nextPage, schedule.days.length))
+  }
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-16">
@@ -84,13 +167,13 @@ export function RoadmapPage() {
           style={{ gridTemplateColumns: `repeat(${schedule.days.length}, minmax(0, 1fr))` }}
         >
           {schedule.days.map((d) => {
-            const isCurrent = d.dayNumber === activeDayNumber
-            const isPast = d.dayNumber < activeDayNumber
+            const isCurrent = d.dayNumber === clampedActiveDay
+            const isPast = d.dayNumber < clampedActiveDay
             return (
               <button
                 key={d.dayNumber}
                 type="button"
-                onClick={() => setActiveDayNumber(d.dayNumber)}
+                onClick={() => selectDay(d.dayNumber)}
                 title={`Day ${d.dayNumber} (${d.totalMinutes}m)`}
                 className={`flex h-7 items-center justify-center rounded-md px-1 text-xs font-bold transition ${
                   isPast
@@ -188,16 +271,16 @@ export function RoadmapPage() {
             <div className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs">
               <button
                 type="button"
-                onClick={() => setActiveDayNumber((d) => Math.max(1, d - 1))}
-                disabled={activeDayNumber <= 1}
+                onClick={() => handleStepDay(-1)}
+                disabled={clampedActiveDay <= 1}
                 className="rounded-md px-2 py-1 font-semibold text-[var(--muted)] disabled:opacity-40"
               >
                 ← Prev
               </button>
               <button
                 type="button"
-                onClick={() => setActiveDayNumber((d) => Math.min(schedule.days.length, d + 1))}
-                disabled={activeDayNumber >= schedule.days.length}
+                onClick={() => handleStepDay(1)}
+                disabled={clampedActiveDay >= schedule.days.length}
                 className="rounded-md px-2 py-1 font-semibold text-[var(--accent)] disabled:opacity-40"
               >
                 Next day →
@@ -217,75 +300,102 @@ export function RoadmapPage() {
                 Calendar
               </button>
             </div>
-            {planView === 'normal' && schedule.days.length > 6 && (
+            {planView === 'normal' && schedule.days.length > DAYS_PER_PAGE && (
               <button
                 onClick={() => setShowAllDays((v) => !v)}
                 className="text-xs font-semibold text-[var(--accent)] hover:underline"
               >
-                {showAllDays ? 'Show first 6 days' : `Show all ${schedule.days.length} days`}
+                {showAllDays ? 'Show 6 days at a time' : `Show all ${schedule.days.length} days`}
               </button>
             )}
           </div>
         </div>
 
         {planView === 'normal' ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {(showAllDays ? schedule.days : schedule.days.slice(0, 6)).map((day) => (
-              <div
-                key={day.dayNumber}
-                className={`rounded-xl border bg-[var(--surface)] p-4 ${
-                  day.dayNumber === activeDayNumber ? 'border-2 border-[var(--accent)]' : 'border-[var(--border)]'
-                }`}
-              >
-                <div className="mb-2 flex justify-between text-xs font-bold">
-                  <span className={day.dayNumber === activeDayNumber ? 'rounded bg-amber-300/80 px-1.5 py-0.5 text-slate-950' : ''}>
-                    {day.dayNumber === activeDayNumber ? `Current · Day ${day.dayNumber}` : `Day ${day.dayNumber}`}
-                  </span>
-                  <span className="text-[var(--muted)]">{day.totalMinutes}m</span>
-                </div>
-                <ul className="space-y-1.5 text-xs">
-                  {day.entries.map((entry, idx) => {
-                    const itemUrl = roadmap.items.find((it) => it.id === entry.itemId)?.url
-                    return (
-                      <li key={`${entry.itemId}-${idx}`} className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            void toggleVideo(roadmap.id, entry.itemId)
-                            void toggleTask(roadmap.id, entry.itemId)
-                          }}
-                          className={`flex min-w-0 flex-1 justify-between gap-2 rounded px-1 py-0.5 text-left hover:bg-[var(--bg)] ${
-                            entry.completed ? 'text-[var(--muted)] line-through' : ''
-                          }`}
-                        >
-                          <span className="truncate">
-                            {entry.completed ? '☑ ' : '☐ '}
-                            {entry.resumeFromMinute
-                              ? `${entry.title} (from ${entry.resumeFromMinute}m)`
-                              : entry.title}
-                          </span>
-                          <span className="shrink-0 text-[var(--muted)]">{entry.videoMinutes + entry.practiceMinutes}m</span>
-                        </button>
-                        {itemUrl && (
-                          <a
-                            href={itemUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Watch on YouTube"
-                            aria-label={`Watch ${entry.title} on YouTube`}
-                            className="inline-flex shrink-0 items-center rounded p-0.5 text-red-500 hover:bg-[var(--bg)] hover:text-red-400"
+          <div className="space-y-3">
+            <div
+              key={showAllDays ? 'all' : `page-${visiblePage.page}`}
+              className="day-page-enter grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {displayedDays.map((day) => (
+                <div
+                  key={day.dayNumber}
+                  className={`rounded-xl border bg-[var(--surface)] p-4 ${
+                    day.dayNumber === clampedActiveDay ? 'border-2 border-[var(--accent)]' : 'border-[var(--border)]'
+                  }`}
+                >
+                  <div className="mb-2 flex justify-between text-xs font-bold">
+                    <span className={day.dayNumber === clampedActiveDay ? 'rounded bg-amber-300/80 px-1.5 py-0.5 text-slate-950' : ''}>
+                      {day.dayNumber === clampedActiveDay ? `Current · Day ${day.dayNumber}` : `Day ${day.dayNumber}`}
+                    </span>
+                    <span className="text-[var(--muted)]">{day.totalMinutes}m</span>
+                  </div>
+                  <ul className="space-y-1.5 text-xs">
+                    {day.entries.map((entry, idx) => {
+                      const itemUrl = roadmap.items.find((it) => it.id === entry.itemId)?.url
+                      return (
+                        <li key={`${entry.itemId}-${idx}`} className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              // Sequential awaits avoid stale get().roadmaps overwrite in store.ts
+                              await toggleVideo(roadmap.id, entry.itemId)
+                              await toggleTask(roadmap.id, entry.itemId)
+                            }}
+                            className={`flex min-w-0 flex-1 justify-between gap-2 rounded px-1 py-0.5 text-left hover:bg-[var(--bg)] ${
+                              entry.completed ? 'text-[var(--muted)] line-through' : ''
+                            }`}
                           >
-                            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
-                              <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
-                            </svg>
-                          </a>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
+                            <span className="truncate">
+                              {entry.completed ? '☑ ' : '☐ '}
+                              {entry.resumeFromMinute
+                                ? `${entry.title} (from ${entry.resumeFromMinute}m)`
+                                : entry.title}
+                            </span>
+                            <span className="shrink-0 text-[var(--muted)]">{entry.videoMinutes + entry.practiceMinutes}m</span>
+                          </button>
+                          {itemUrl && (
+                            <a
+                              href={itemUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Watch on YouTube"
+                              aria-label={`Watch ${entry.title} on YouTube`}
+                              className="inline-flex shrink-0 items-center rounded p-0.5 text-red-500 hover:bg-[var(--bg)] hover:text-red-400"
+                            >
+                              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+                                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+                              </svg>
+                            </a>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            {!showAllDays && schedule.days.length > DAYS_PER_PAGE && (
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(visiblePage.page - 1)}
+                  disabled={visiblePage.page <= 0}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-semibold text-[var(--muted)] disabled:opacity-40"
+                >
+                  ← Previous 6 days
+                </button>
+                <span className="font-semibold text-[var(--muted)]">{visiblePage.label}</span>
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(visiblePage.page + 1)}
+                  disabled={visiblePage.page >= visiblePage.pageCount - 1}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-semibold text-[var(--accent)] disabled:opacity-40"
+                >
+                  Next 6 days →
+                </button>
               </div>
-            ))}
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-7 gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-xs">

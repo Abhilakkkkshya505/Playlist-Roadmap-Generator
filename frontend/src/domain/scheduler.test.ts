@@ -77,4 +77,24 @@ describe('computeSchedule', () => {
     expect(res.days.length).toBeGreaterThan(0)
     expect(elapsed).toBeLessThan(50)
   })
+
+  it('never renumbers days or moves videos when items are completed', () => {
+    const rm = makeRoadmap(14, 3600, 0)
+    const before = computeSchedule(rm, {}, { hoursPerDay: 1, playbackSpeed: 1 }, '2027-01-01')
+    const progress: ProgressMap = {
+      'item-1': { videoCompletedAt: '2027-01-01T10:00:00Z', taskCompletedAt: '2027-01-01T10:05:00Z' },
+      'item-2': { videoCompletedAt: '2027-01-01T11:00:00Z', taskCompletedAt: '2027-01-01T11:05:00Z' },
+      'item-6': { videoCompletedAt: '2027-01-01T12:00:00Z', taskCompletedAt: '2027-01-01T12:05:00Z' },
+    }
+    const after = computeSchedule(rm, progress, { hoursPerDay: 1, playbackSpeed: 1 }, '2027-01-01')
+
+    expect(after.days.map((d) => d.dayNumber)).toEqual(before.days.map((d) => d.dayNumber))
+    expect(after.days.map((d) => d.entries.map((e) => e.itemId))).toEqual(
+      before.days.map((d) => d.entries.map((e) => e.itemId)),
+    )
+    expect(after.days[0].entries[0].completed).toBe(true)
+    expect(after.days[1].entries[0].completed).toBe(true)
+    expect(after.days[5].entries[0].completed).toBe(true)
+    expect(after.days[2].entries[0].completed).toBe(false)
+  })
 })
