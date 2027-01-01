@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Analytics } from '@vercel/analytics/react'
 import { Layout } from './app/Layout'
 import { HomePage } from './features/import/HomePage'
 import { RoadmapPage } from './features/roadmap/RoadmapPage'
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
+      <Analytics />
     </QueryClientProvider>
   )
 }
