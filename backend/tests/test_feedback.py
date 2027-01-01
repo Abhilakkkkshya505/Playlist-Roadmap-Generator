@@ -39,7 +39,7 @@ class FakeFeedbackStore:
 def test_feedback_validation_and_pending_privacy(monkeypatch) -> None:
     store = FakeFeedbackStore()
     monkeypatch.setattr(feedback_api, "get_feedback_store", lambda: store)
-    feedback_api._feedback_limiter._hits.clear()  # noqa: SLF001
+    feedback_api._feedback_limiter._hits.clear()
 
     # Too short message
     bad_msg = client.post("/api/feedback", json={"rating": 5, "message": "Hi"})
@@ -83,7 +83,7 @@ def test_feedback_validation_and_pending_privacy(monkeypatch) -> None:
 def test_submit_feedback_honeypot_blocked(monkeypatch) -> None:
     store = FakeFeedbackStore()
     monkeypatch.setattr(feedback_api, "get_feedback_store", lambda: store)
-    feedback_api._feedback_limiter._hits.clear()  # noqa: SLF001
+    feedback_api._feedback_limiter._hits.clear()
 
     res = client.post(
         "/api/feedback",

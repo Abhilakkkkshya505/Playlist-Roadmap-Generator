@@ -24,7 +24,7 @@ def test_feedback_rate_limit(monkeypatch) -> None:
     from tests.test_feedback import FakeFeedbackStore
 
     monkeypatch.setattr(feedback_api, "get_feedback_store", lambda: FakeFeedbackStore())
-    feedback_api._feedback_limiter._hits.clear()  # noqa: SLF001
+    feedback_api._feedback_limiter._hits.clear()
     for _ in range(5):
         r = client.post("/api/feedback", json={"rating": 5, "message": "Great app!"})
         assert r.status_code == 201
