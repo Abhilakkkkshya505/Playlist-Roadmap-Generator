@@ -325,9 +325,11 @@ Open `http://localhost:5173`. Vite proxies `/api` requests to `http://localhost:
 | `CORS_ORIGINS` | No | `http://localhost:5173` | Comma-separated allowed origins |
 | `AI_PROVIDER` | No | `groq` | `groq` or `fake` (offline deterministic generator) |
 | `AI_MODEL` | No | `openai/gpt-oss-20b` | Model ID sent to Groq chat completions |
-| `GROQ_API_KEY` | No | `""` | Server-side Groq API key (falls back to `FakeAIProvider` if empty/failing) |
+| `GEMINI_API_KEY` | Recommended | `""` | Server-side Google Gemini API key (primary AI provider when set) |
+| `GEMINI_MODEL` | No | `gemini-2.5-flash-lite` | Gemini model ID used by `GeminiAIProvider` |
+| `GROQ_API_KEY` | Fallback | `""` | Server-side Groq API key (used as fallback if Gemini fails/rate-limits, or primary if `GEMINI_API_KEY` is unset) |
 | `MAX_PLAYLIST_VIDEOS` | No | `300` | Maximum playlist entries allowed during extraction |
-| `SUPABASE_URL` | For feedback | `""` | Supabase project URL for storing/listing feedback |
+| `SUPABASE_URL` | For feedback & cache | `""` | Supabase project URL for storing feedback and caching generated roadmaps (`playlist_cache`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | For feedback | `""` | Server-only Supabase service role key (never expose to frontend) |
 
 ### Frontend (`frontend/.env`)
@@ -406,7 +408,7 @@ Set the environment variables from [Configuration](#configuration) in your Verce
 ## Privacy and Security
 
 - **Local storage**: Roadmaps, progress, and theme preferences stay in your browser (`IndexedDB` / `localStorage`).
-- **Third parties**: Submitted playlist titles and durations are sent to Groq (`GROQ_API_KEY`) when configured; optional sign-in is handled by Clerk.
+- **Third parties**: Submitted playlist titles and durations are sent to Google Gemini (`GEMINI_API_KEY`) and/or Groq (`GROQ_API_KEY`) when configured; optional sign-in is handled by Clerk.
 - **Security controls**: Per-IP rate limiting (`5/min`) on `/api/roadmaps` and `/api/feedback`, `64 KB` request body cap, URL canonicalization (SSRF-safe), security headers (`nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`), and `/docs` disabled in production.
 - See [SECURITY.md](./SECURITY.md) for vulnerability reporting and [docs/SECURITY.md](./docs/SECURITY.md) for the threat model and key-rotation runbook.
 
@@ -416,7 +418,7 @@ Set the environment variables from [Configuration](#configuration) in your Verce
 
 | Issue | Likely Cause | Fix |
 | :--- | :--- | :--- |
-| `GROQ_API_KEY` not working / `429` | Invalid key, deprecated model, or rate limit | Verify `AI_MODEL` and key in `backend/.env`; app automatically falls back to `FakeAIProvider` |
+| `GROQ_API_KEY` / `GEMINI_API_KEY` `429` | Rate limit or invalid key | Add both `GEMINI_API_KEY` and `GROQ_API_KEY` for automatic fallback, or wait a few seconds and click **Retry** |
 | CORS error in browser | Frontend origin missing from `CORS_ORIGINS` | Add your frontend origin (e.g., `http://localhost:5173` or Vercel URL) to `CORS_ORIGINS` |
 | `BLOCKED_BY_YOUTUBE` / empty extraction | YouTube blocked cloud IP or playlist is private | Verify the playlist is public/unlisted; test extraction locally or swap in YouTube Data API v3 |
 | `429 Too many requests` | Exceeded `5 req/min/IP` limit | Wait 60 seconds and retry |
