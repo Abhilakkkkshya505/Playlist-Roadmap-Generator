@@ -326,7 +326,7 @@ Open `http://localhost:5173`. Vite proxies `/api` requests to `http://localhost:
 | `AI_PROVIDER` | No | `groq` | `groq` or `fake` (offline deterministic generator) |
 | `AI_MODEL` | No | `openai/gpt-oss-20b` | Model ID sent to Groq chat completions |
 | `GEMINI_API_KEY` | Recommended | `""` | Server-side Google Gemini API key (primary AI provider when set) |
-| `GEMINI_MODEL` | No | `gemini-2.5-flash-lite` | Gemini model ID used by `GeminiAIProvider` |
+| `GEMINI_MODEL` | No | `gemini-3.5-flash-lite` | Gemini model ID used by `GeminiAIProvider` |
 | `GROQ_API_KEY` | Fallback | `""` | Server-side Groq API key (used as fallback if Gemini fails/rate-limits, or primary if `GEMINI_API_KEY` is unset) |
 | `MAX_PLAYLIST_VIDEOS` | No | `300` | Maximum playlist entries allowed during extraction |
 | `SUPABASE_URL` | For feedback & cache | `""` | Supabase project URL for storing feedback and caching generated roadmaps (`playlist_cache`) |

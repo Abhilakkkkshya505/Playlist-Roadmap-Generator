@@ -1,7 +1,10 @@
+from typing import Self
+
 from app.extraction.transcript import (
     CachedTranscriptProvider,
     TranscriptResult,
     TranscriptSegment,
+    YtDlpTranscriptProvider,
     chunk_transcript,
     clean_segments,
     format_timestamp,
@@ -78,3 +81,28 @@ def test_match_curated_sources() -> None:
     urls = [link.url for link in links]
     assert any("developer.mozilla.org" in u for u in urls)
     assert len(links) <= 3
+
+
+def test_ytdlp_transcript_provider_circuit_breaks_on_bot_block(monkeypatch) -> None:
+    calls = 0
+
+    class FakeYDL:
+        def __init__(self, _opts: dict) -> None:
+            pass
+
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            pass
+
+        def extract_info(self, _url: str, download: bool = False) -> dict:
+            nonlocal calls
+            calls += 1
+            raise RuntimeError("Sign in to confirm you're not a bot")
+
+    monkeypatch.setattr("app.extraction.transcript.yt_dlp.YoutubeDL", FakeYDL)
+    provider = YtDlpTranscriptProvider()
+    assert provider.get_transcript("vid1").source == "none"
+    assert provider.get_transcript("vid2").source == "none"
+    assert calls == 1

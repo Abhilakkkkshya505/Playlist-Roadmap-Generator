@@ -98,7 +98,13 @@ class UnavailableTranscriptProvider:
 class YtDlpTranscriptProvider:
     """Fetches manual captions first, then auto-generated captions via yt-dlp."""
 
+    def __init__(self) -> None:
+        self._bot_blocked = False
+
     def get_transcript(self, video_id: str, language: str = "en") -> TranscriptResult:
+        if self._bot_blocked:
+            return TranscriptResult(video_id=video_id, language=language, segments=[], source="none")
+
         url = f"https://www.youtube.com/watch?v={video_id}"
         opts: dict[str, Any] = {
             "skip_download": True,
@@ -112,7 +118,11 @@ class YtDlpTranscriptProvider:
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(url, download=False)
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            # Stop hammering YouTube for remaining videos once a cloud IP is bot-blocked.
+            msg = str(exc).lower()
+            if "sign in to confirm" in msg or "not a bot" in msg:
+                self._bot_blocked = True
             return TranscriptResult(video_id=video_id, language=language, segments=[], source="none")
 
         if not isinstance(info, dict):

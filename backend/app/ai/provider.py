@@ -88,7 +88,7 @@ class GroqAIProvider(OpenAICompatibleAIProvider):
 
 
 class GeminiAIProvider(OpenAICompatibleAIProvider):
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash-lite") -> None:
+    def __init__(self, api_key: str, model: str = "gemini-3.5-flash-lite") -> None:
         super().__init__(
             api_key=api_key,
             model=model,
