@@ -19,9 +19,12 @@ _CURATED_SOURCES: list[tuple[tuple[str, ...], SourceLink]] = [
     (("html",), SourceLink(label="MDN: HTML reference", url="https://developer.mozilla.org/en-US/docs/Web/HTML")),
     (("css",), SourceLink(label="MDN: CSS reference", url="https://developer.mozilla.org/en-US/docs/Web/CSS")),
     (("javascript", "js"), SourceLink(label="MDN: JavaScript guide", url="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide")),
+    (("map", "filter", "reduce", "array"), SourceLink(label="MDN: Array methods", url="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array")),
+    (("typescript", "ts"), SourceLink(label="TypeScript handbook", url="https://www.typescriptlang.org/docs/handbook/intro.html")),
     (("python",), SourceLink(label="Python official docs", url="https://docs.python.org/3/tutorial/")),
-    (("fastapi",), SourceLink(label="FastAPI docs", url="https://fastapi.tiangolo.com/")),
-    (("react",), SourceLink(label="React docs", url="https://react.dev/learn")),
+    (("fastapi", "pydantic"), SourceLink(label="FastAPI docs", url="https://fastapi.tiangolo.com/")),
+    (("react", "jsx", "hooks"), SourceLink(label="React docs", url="https://react.dev/learn")),
+    (("accessibility", "aria", "semantic", "w3c"), SourceLink(label="W3C WAI accessibility", url="https://www.w3.org/WAI/fundamentals/accessibility-intro/")),
 ]
 
 

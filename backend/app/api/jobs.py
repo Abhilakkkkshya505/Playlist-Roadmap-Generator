@@ -13,8 +13,16 @@ from app.ai.provider import AIProvider, FakeAIProvider, GroqAIProvider
 from app.core.security import RateLimiter
 from app.extraction.extractor import PlaylistExtractor, YtDlpPlaylistExtractor
 from app.extraction.models import ExcludedVideo, ExtractionError
+from app.extraction.transcript import (
+    CachedTranscriptProvider,
+    TranscriptProvider,
+    YtDlpTranscriptProvider,
+    chunk_transcript,
+)
 from app.roadmap.generator import generate_roadmap
-from app.roadmap.models import Roadmap
+from app.roadmap.models import Assignment, Roadmap, TaskBatchResponse
+from app.roadmap.quality import score_assignment
+from app.roadmap.sources import match_curated_sources
 
 router = APIRouter(prefix="/api")
 
@@ -76,15 +84,26 @@ def get_extractor() -> PlaylistExtractor:
     return YtDlpPlaylistExtractor()
 
 
+def get_transcript_provider() -> TranscriptProvider:
+    return CachedTranscriptProvider(YtDlpTranscriptProvider())
+
+
 def get_ai_provider() -> AIProvider:
     from app.main import settings
 
-    if settings.ai_provider == "fake" or not settings.groq_api_key:
+    if settings.ai_provider == "fake":
         return FakeAIProvider()
+    if not settings.groq_api_key:
+        raise RuntimeError("GROQ_API_KEY is not configured on the server.")
     return GroqAIProvider(api_key=settings.groq_api_key, model=settings.ai_model)
 
 
-def _run_job(job_id: str, extractor: PlaylistExtractor, ai: AIProvider) -> None:
+def _run_job(
+    job_id: str,
+    extractor: PlaylistExtractor,
+    ai: AIProvider,
+    transcript_provider: TranscriptProvider,
+) -> None:
     job = job_store.get(job_id)
     if not job:
         return
@@ -99,13 +118,12 @@ def _run_job(job_id: str, extractor: PlaylistExtractor, ai: AIProvider) -> None:
             job.stage = stage
             job.message = msg
 
-        try:
-            roadmap = generate_roadmap(playlist, ai, on_progress=on_progress)
-        except Exception:
-            if isinstance(ai, FakeAIProvider):
-                raise
-            on_progress("structuring", "AI provider unavailable; using local roadmap generator")
-            roadmap = generate_roadmap(playlist, FakeAIProvider(), on_progress=on_progress)
+        roadmap = generate_roadmap(
+            playlist,
+            ai,
+            on_progress=on_progress,
+            transcript_provider=transcript_provider,
+        )
         job.roadmap = roadmap
         job.status = "done"
         job.stage = "done"
@@ -119,14 +137,73 @@ def _run_job(job_id: str, extractor: PlaylistExtractor, ai: AIProvider) -> None:
         job.stage = "failed"
         msg = str(exc)
         if "429" in msg:
-            msg = "Groq rate limit reached (429). Please wait a few seconds and try again."
+            msg = "Groq rate limit reached (429). Please wait a few seconds and retry."
+        elif "GROQ_API_KEY" in msg:
+            msg = "AI provider key is not configured on the server."
         else:
-            msg = "Failed to generate roadmap. Please try again."
+            msg = f"Failed to generate roadmap: {msg[:180]}"
         job.error = ApiError(
             code="GENERATION_FAILED",
             message=msg,
             retryable=True,
         )
+
+
+class RegenerateAssignmentRequest(BaseModel):
+    video_id: str
+    video_title: str
+    duration_seconds: int = Field(ge=1)
+    direction: str = Field(default="regenerate", pattern="^(regenerate|harder|easier)$")
+    current_title: str = ""
+
+
+@router.post("/assignments/regenerate")
+def regenerate_assignment(req: RegenerateAssignmentRequest, request: Request) -> dict[str, object]:
+    _roadmap_limiter.check(request)
+    try:
+        ai = get_ai_provider()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "AI_NOT_CONFIGURED", "message": str(exc), "retryable": False},
+        ) from exc
+
+    tr = get_transcript_provider().get_transcript(req.video_id)
+    chunks = chunk_transcript(tr.segments, max_chars=2500)
+    excerpt = "\n...\n".join(chunks[:2]) if chunks else ""
+    mins = max(1, round(req.duration_seconds / 60))
+    hint = (
+        "Make the assignment noticeably harder with deeper edge cases."
+        if req.direction == "harder"
+        else (
+            "Make the assignment gentler and easier to start."
+            if req.direction == "easier"
+            else "Write a fresh, different assignment type and scenario."
+        )
+    )
+    prompt = (
+        f"Phase: Single Assignment Regeneration\n"
+        f"{hint} Avoid repeating: {req.current_title}\n"
+        f"ITEM:1:{mins}: <video_title>{req.video_title}</video_title> (target_assignments=1)\n"
+    )
+    if excerpt:
+        prompt += f"<transcript>\n{excerpt}\n</transcript>\n"
+
+    res = ai.generate_structured(prompt, TaskBatchResponse)
+    draft = res.items[0].assignments[0]
+    if req.direction == "harder":
+        draft.difficulty = "hard"
+    elif req.direction == "easier":
+        draft.difficulty = "easy"
+
+    has_tr = tr.source != "none"
+    built = Assignment(
+        **draft.model_dump(),
+        id=f"regen-{req.video_id}",
+        sources=match_curated_sources(f"{req.video_title} {draft.title} {' '.join(draft.concepts)}"),
+        quality=score_assignment(draft, req.video_title, [req.current_title], has_tr),
+    )
+    return {"assignment": built.model_dump(), "transcript_source": tr.source}
 
 
 @router.post("/roadmaps", status_code=202)
@@ -136,8 +213,15 @@ def create_roadmap(
     background_tasks: BackgroundTasks,
 ) -> dict[str, str]:
     _roadmap_limiter.check(request)
+    try:
+        ai = get_ai_provider()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "AI_NOT_CONFIGURED", "message": str(exc), "retryable": False},
+        ) from exc
     job = job_store.create(req.url)
-    background_tasks.add_task(_run_job, job.job_id, get_extractor(), get_ai_provider())
+    background_tasks.add_task(_run_job, job.job_id, get_extractor(), ai, get_transcript_provider())
     return {"jobId": job.job_id}
 
 

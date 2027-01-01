@@ -62,7 +62,7 @@ def test_validate_task_quality() -> None:
         video_title="Learn HTML hyperlinks",
         existing_titles=[],
     )
-    assert len(errs) == 2
+    assert len(errs) == 3
 
     dup_errs = validate_task_quality(
         title="Build a validated contact form",

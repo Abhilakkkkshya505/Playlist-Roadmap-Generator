@@ -111,25 +111,61 @@ class FakeAIProvider:
             return response_model.model_validate({"phases": phases})
 
         if name == "TaskBatchResponse":
-            entries: list[tuple[int, str]] = []
+            entries: list[tuple[int, str, int]] = []
             for line in prompt.splitlines():
                 if line.startswith("ITEM:"):
-                    parts = line.split(":", 2)
+                    parts = line.split(":", 3)
                     pos = int(parts[1].strip())
-                    rest = parts[2].strip() if len(parts) > 2 else ""
+                    dur_mins = 15
+                    if len(parts) >= 3 and parts[2].strip().isdigit():
+                        dur_mins = int(parts[2].strip())
+                    rest = parts[3].strip() if len(parts) > 3 else (parts[2].strip() if len(parts) > 2 else "")
                     title = rest
                     if "<video_title>" in rest and "</video_title>" in rest:
                         title = rest.split("<video_title>", 1)[1].split("</video_title>", 1)[0].strip()
-                    entries.append((pos, title or f"video {pos}"))
-            items = [
-                {
-                    "position": pos,
-                    "takeaway": f"Learn the core concepts and practical workflow for \"{title}\".",
-                    "practice_task": f"Build a small hands-on example applying \"{title}\", test the output, and note one edge case.",
-                    "practice_minutes": 15,
-                }
-                for pos, title in entries
-            ]
+                    entries.append((pos, title or f"video {pos}", dur_mins))
+
+            task_types = ["build", "debug", "predict_output", "refactor", "real_world_simulation", "challenge"]
+            themes = ["Recipe Card", "Bookstore Cart", "Portfolio Bio", "Weather Widget", "Event Schedule", "Budget Tracker"]
+            items = []
+            for idx, (pos, title, dur_mins) in enumerate(entries):
+                count = 1 if dur_mins < 10 else (2 if dur_mins < 30 else (3 if dur_mins < 60 else 4))
+                drafts = []
+                for j in range(count):
+                    t_type = task_types[(pos + j) % len(task_types)]
+                    diff = "easy" if j == 0 else ("medium" if j == 1 else "hard")
+                    est = 10 + ((pos + j) % 4) * 5
+                    theme = themes[(pos + j) % len(themes)]
+                    drafts.append(
+                        {
+                            "title": f"{theme} — {t_type.replace('_', ' ').title()}",
+                            "goal": f"Apply the core mechanics from {title} in a {theme.lower()} exercise.",
+                            "scenario": f"You are building a {theme.lower()} feature for a small team project and need to apply this lesson cleanly.",
+                            "difficulty": diff,
+                            "estimated_minutes": est,
+                            "task_type": t_type,
+                            "steps": [
+                                f"Set up a clean starter file for the {theme.lower()} exercise.",
+                                f"Implement the pattern demonstrated in {title} without copying blindly.",
+                                "Test at least two edge cases and inspect the output.",
+                            ],
+                            "done_when": f"The {theme.lower()} handles valid and invalid inputs cleanly with zero console/runtime errors.",
+                            "hint": f"Rewatch the main example in {title} before checking the docs.",
+                            "timestamp": f"0{j + 1}:15",
+                            "concepts": [title],
+                            "prerequisites": [],
+                        }
+                    )
+                total_mins = sum(d["estimated_minutes"] for d in drafts)
+                items.append(
+                    {
+                        "position": pos,
+                        "takeaway": f"Master the core concepts from {title} and apply them in {count} progressive exercises.",
+                        "practice_task": drafts[0]["title"],
+                        "practice_minutes": min(120, total_mins),
+                        "assignments": drafts,
+                    }
+                )
             return response_model.model_validate({"items": items})
 
         raise ValueError(f"Unsupported response model: {name}")
