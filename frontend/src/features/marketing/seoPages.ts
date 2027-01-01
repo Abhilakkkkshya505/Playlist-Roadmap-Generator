@@ -113,4 +113,116 @@ export const SEO_LANDING_PAGES: SeoLandingConfig[] = [
       { label: 'FAQ', to: '/faq' },
     ],
   },
+  {
+    path: '/programming-roadmap',
+    breadcrumb: 'Programming Roadmap',
+    title: 'Programming Roadmap Generator (Python, React, DSA) — Free',
+    description:
+      'Turn any coding YouTube playlist into a structured programming roadmap with phases, hands-on coding tasks, and a daily study schedule.',
+    h1: 'Free Programming Roadmaps Built From Top YouTube Courses',
+    subtitle:
+      'Pick a language or paste any coding playlist URL to get topic phases, practical coding assignments, and a realistic daily schedule.',
+    steps: [
+      { title: '1. Choose a track or playlist', body: 'Start with Python, React, DSA, or paste any coding playlist URL.' },
+      { title: '2. Practice every video', body: 'Each video includes Build, Debug, Predict Output, or Refactor tasks.' },
+      { title: '3. Pace to finish', body: 'Adjust hours/day and playback speed so you actually finish the course.' },
+    ],
+    faqs: [
+      {
+        q: 'How is this different from static roadmap checklists?',
+        a: 'Static roadmaps only list topics. Playlist Roadmap Generator schedules real video courses around your daily hours and adds practice tasks per video.',
+      },
+      {
+        q: 'Can I use my own YouTube playlist?',
+        a: 'Yes—paste any public or unlisted coding playlist URL up to 300 videos.',
+      },
+    ],
+    related: [
+      { label: 'Python Roadmap', to: '/python-roadmap' },
+      { label: 'React Roadmap', to: '/react-roadmap' },
+      { label: 'DSA Roadmap', to: '/dsa-roadmap' },
+    ],
+  },
+  {
+    path: '/python-roadmap',
+    breadcrumb: 'Python Roadmap',
+    title: 'Python Roadmap Generator — Free YouTube Study Plan & Tasks',
+    description:
+      'Turn any Python YouTube course into a structured Python roadmap with phases, coding exercises, and a day-by-day study schedule.',
+    h1: 'Python Roadmap Generator From YouTube Playlists',
+    subtitle:
+      'Master Python without getting stuck in tutorial hell. Paste a Python playlist URL to get structured phases, coding tasks, and a daily schedule.',
+    steps: [
+      { title: '1. Paste a Python playlist', body: 'Works with beginner, OOP, FastAPI, Django, or data science playlists.' },
+      { title: '2. Build & debug', body: 'Practice variables, loops, functions, and APIs with checkable assignments.' },
+      { title: '3. Track locally', body: 'Check off videos and tasks in your browser with .ics calendar export.' },
+    ],
+    faqs: [
+      {
+        q: 'How long does a Python beginner playlist take?',
+        a: 'A 12-hour playlist at 1.25x speed with 1.5 hours/day takes roughly 8–10 days including practice tasks.',
+      },
+      {
+        q: 'Are official Python docs linked?',
+        a: 'Yes, relevant assignments include curated links to docs.python.org.',
+      },
+    ],
+    related: [
+      { label: 'Programming Roadmap', to: '/programming-roadmap' },
+      { label: 'React Roadmap', to: '/react-roadmap' },
+      { label: 'DSA Roadmap', to: '/dsa-roadmap' },
+    ],
+  },
+  {
+    path: '/react-roadmap',
+    breadcrumb: 'React Roadmap',
+    title: 'React Roadmap Generator — Free YouTube Study Plan & Projects',
+    description:
+      'Convert any React.js YouTube playlist into a structured React roadmap with component/hook assignments and a daily study schedule.',
+    h1: 'React Roadmap Generator From YouTube Courses',
+    subtitle:
+      'Learn React components, hooks, state, and routing with a structured daily schedule and hands-on coding tasks.',
+    steps: [
+      { title: '1. Import a React playlist', body: 'Paste any React, TypeScript, or Next.js YouTube playlist.' },
+      { title: '2. Practice hooks & state', body: 'Get concrete assignments and official react.dev documentation links.' },
+      { title: '3. Stay consistent', body: 'Schedule your study around work or classes with rest days.' },
+    ],
+    faqs: [
+      {
+        q: 'Does it work for TypeScript + React playlists?',
+        a: 'Yes, AI phases and assignments adapt to the technologies taught in your playlist.',
+      },
+    ],
+    related: [
+      { label: 'Programming Roadmap', to: '/programming-roadmap' },
+      { label: 'Python Roadmap', to: '/python-roadmap' },
+      { label: 'YouTube Playlist Planner', to: '/youtube-playlist-planner' },
+    ],
+  },
+  {
+    path: '/dsa-roadmap',
+    breadcrumb: 'DSA Roadmap',
+    title: 'DSA Roadmap Generator — Structured YouTube Study Schedule',
+    description:
+      'Organize long Data Structures & Algorithms YouTube playlists into a paced daily study roadmap with practice tasks and finish-date tracking.',
+    h1: 'DSA Roadmap Generator for Long YouTube Playlists',
+    subtitle:
+      'Tackle 100+ video DSA playlists without burning out. Split long lectures across days, track progress, and hit your interview prep deadline.',
+    steps: [
+      { title: '1. Paste your DSA playlist', body: 'Supports large playlists up to 300 videos.' },
+      { title: '2. Set your target date', body: 'Use Finish-in-Days to solve the exact hours/day you need.' },
+      { title: '3. Split long lectures', body: '2-hour+ lectures automatically split across days to fit your budget.' },
+    ],
+    faqs: [
+      {
+        q: 'Can it handle 200+ video DSA playlists?',
+        a: 'Yes, playlists up to 300 videos are supported and cached for fast loading.',
+      },
+    ],
+    related: [
+      { label: 'Programming Roadmap', to: '/programming-roadmap' },
+      { label: 'Python Roadmap', to: '/python-roadmap' },
+      { label: 'YouTube Playlist Length Calculator', to: '/youtube-playlist-length-calculator' },
+    ],
+  },
 ]

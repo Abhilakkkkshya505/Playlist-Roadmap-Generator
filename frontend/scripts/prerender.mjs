@@ -105,6 +105,50 @@ const ROUTES = [
         <p>Transform scattered YouTube tutorials into a structured, distraction-free course complete with modules, practical assignments, and progress tracking.</p>
       </main>`,
   },
+  {
+    route: '/programming-roadmap',
+    title: 'Programming Roadmap Generator (Python, React, DSA) — Free',
+    description:
+      'Turn any coding YouTube playlist into a structured programming roadmap with phases, hands-on coding tasks, and a daily study schedule.',
+    bodyHtml: `
+      <main>
+        <h1>Free Programming Roadmaps Built From Top YouTube Courses</h1>
+        <p>Pick a language or paste any coding playlist URL to get topic phases, practical coding assignments, and a realistic daily schedule.</p>
+      </main>`,
+  },
+  {
+    route: '/python-roadmap',
+    title: 'Python Roadmap Generator — Free YouTube Study Plan & Tasks',
+    description:
+      'Turn any Python YouTube course into a structured Python roadmap with phases, coding exercises, and a day-by-day study schedule.',
+    bodyHtml: `
+      <main>
+        <h1>Python Roadmap Generator From YouTube Playlists</h1>
+        <p>Master Python without getting stuck in tutorial hell. Paste a Python playlist URL to get structured phases, coding tasks, and a daily schedule.</p>
+      </main>`,
+  },
+  {
+    route: '/react-roadmap',
+    title: 'React Roadmap Generator — Free YouTube Study Plan & Projects',
+    description:
+      'Convert any React.js YouTube playlist into a structured React roadmap with component/hook assignments and a daily study schedule.',
+    bodyHtml: `
+      <main>
+        <h1>React Roadmap Generator From YouTube Courses</h1>
+        <p>Learn React components, hooks, state, and routing with a structured daily schedule and hands-on coding tasks.</p>
+      </main>`,
+  },
+  {
+    route: '/dsa-roadmap',
+    title: 'DSA Roadmap Generator — Structured YouTube Study Schedule',
+    description:
+      'Organize long Data Structures &amp; Algorithms YouTube playlists into a paced daily study roadmap with practice tasks and finish-date tracking.',
+    bodyHtml: `
+      <main>
+        <h1>DSA Roadmap Generator for Long YouTube Playlists</h1>
+        <p>Tackle 100+ video DSA playlists without burning out. Split long lectures across days, track progress, and hit your interview prep deadline.</p>
+      </main>`,
+  },
 ]
 
 for (const item of ROUTES) {
