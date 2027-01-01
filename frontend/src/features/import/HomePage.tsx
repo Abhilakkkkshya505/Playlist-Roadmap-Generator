@@ -113,8 +113,39 @@ export function HomePage() {
           }
         }
       }
-      ev.onerror = () => {
+      ev.onerror = async () => {
         ev.close()
+        // Fallback to polling in case SSE stream timed out on serverless host
+        for (let attempt = 0; attempt < 20; attempt++) {
+          await new Promise((r) => setTimeout(r, 2000))
+          try {
+            const jobRes = await fetch(`/api/jobs/${jobId}`)
+            if (!jobRes.ok) break
+            const job = (await jobRes.json()) as {
+              status: string
+              stage?: string
+              message?: string
+              roadmap?: Record<string, unknown>
+              error?: { message: string }
+            }
+            if (job.stage) setStage(job.stage)
+            if (job.message) setStatusMsg(job.message)
+            if (job.status === 'done' && job.roadmap) {
+              const roadmap = mapApiRoadmap(job.roadmap)
+              await addRoadmap(roadmap)
+              setStage(null)
+              navigate(`/roadmap/${roadmap.id}`)
+              return
+            }
+            if (job.status === 'failed') {
+              setStage(null)
+              setError(job.error?.message ?? 'Generation failed.')
+              return
+            }
+          } catch {
+            break
+          }
+        }
         setStage(null)
         setError('Lost connection to server while generating.')
       }
