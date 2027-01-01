@@ -48,6 +48,9 @@ export function RoadmapPage() {
     roadmaps,
     toggleVideo,
     toggleTask,
+    toggleAssignment,
+    replaceAssignment,
+    setAssignmentFeedback,
     toggleSkip,
     setPracticeMinutes,
     updateSettings,
@@ -58,6 +61,10 @@ export function RoadmapPage() {
   const [showAllDays, setShowAllDays] = useState(false)
   const [planView, setPlanView] = useState<'normal' | 'calendar'>('normal')
   const [activeDayNumber, setActiveDayNumber] = useState(1)
+  const [expandedAssignments, setExpandedAssignments] = useState<Record<string, boolean>>({})
+  const [visibleHints, setVisibleHints] = useState<Record<string, boolean>>({})
+  const [regenBusy, setRegenBusy] = useState<string | null>(null)
+  const [regenError, setRegenError] = useState<string | null>(null)
   const [currentPage, setCurrentPage] = useState(0)
   const [targetNotice, setTargetNotice] = useState<string | null>(null)
   const initializedIdRef = useRef<string | null>(null)
@@ -589,38 +596,239 @@ export function RoadmapPage() {
                           </div>
                         </div>
                         <p className="pl-6 text-xs text-[var(--muted)]">
-                          <span className="mr-1 rounded bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-semibold">AI</span>
+                          <span className="mr-1.5 rounded bg-[var(--bg)] px-1.5 py-0.5 text-[10px] font-semibold">AI</span>
+                          {item.transcriptSource === 'none' && (
+                            <span className="mr-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                              Based on title only
+                            </span>
+                          )}
                           {item.takeaway.startsWith('Key concept covered in video ')
-                            ? `Learn the core concepts and practical workflow for "${item.title}".`
+                            ? `Understand the core concepts and workflow in "${item.title}".`
                             : item.takeaway}
                         </p>
-                        <div className="flex flex-wrap items-center justify-between gap-2 pl-6 text-xs">
-                          <label className="flex cursor-pointer items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={Boolean(p.taskCompletedAt)}
-                              onChange={() => toggleTask(roadmap.id, item.id)}
-                              className="h-4 w-4"
-                            />
-                            <span>
-                              {item.practiceTask.startsWith('Build a small example applying video ')
-                                ? smartAssignment(item.title)
-                                : item.practiceTask}
-                            </span>
-                          </label>
-                          <div className="flex items-center gap-1 text-[var(--muted)]">
-                            <input
-                              type="number"
-                              min={0}
-                              max={180}
-                              value={p.practiceMinutesOverride ?? item.practiceMinutes}
-                              onChange={(e) => setPracticeMinutes(roadmap.id, item.id, Number(e.target.value))}
-                              aria-label="Practice minutes"
-                              className="w-14 rounded border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 text-right text-xs"
-                            />
-                            <span>min</span>
+
+                        {item.assignments && item.assignments.length > 0 ? (
+                          <div className="space-y-2 pl-6">
+                            {(() => {
+                              const list = item.assignments
+                              const doneCount = list.filter((a) => Boolean(p.assignmentsCompleted?.[a.id])).length
+                              const totalMins = list.reduce((acc, a) => acc + a.estimatedMinutes, 0)
+                              const isOpen = expandedAssignments[item.id] ?? true
+                              return (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setExpandedAssignments((prev) => ({ ...prev, [item.id]: !isOpen }))
+                                    }
+                                    className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--ink)]"
+                                  >
+                                    <span>{isOpen ? '▼' : '▶'} Assignments ({list.length})</span>
+                                    <span className="rounded bg-[var(--bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--muted)]">
+                                      {doneCount}/{list.length} completed · {totalMins} min
+                                    </span>
+                                  </button>
+
+                                  {regenError && <p className="text-[11px] text-red-500">{regenError}</p>}
+
+                                  {isOpen && (
+                                    <div className="space-y-3">
+                                      {list.map((a) => {
+                                        const isDone = Boolean(p.assignmentsCompleted?.[a.id])
+                                        const fb = p.assignmentFeedback?.[a.id]
+                                        const hintOpen = Boolean(visibleHints[a.id])
+                                        const handleRegen = async (direction: 'regenerate' | 'easier' | 'harder') => {
+                                          if (isDone && !window.confirm('This assignment is already completed. Replace it?')) {
+                                            return
+                                          }
+                                          setRegenBusy(a.id)
+                                          setRegenError(null)
+                                          try {
+                                            const res = await fetch('/api/assignments/regenerate', {
+                                              method: 'POST',
+                                              headers: { 'Content-Type': 'application/json' },
+                                              body: JSON.stringify({
+                                                video_id: item.videoId,
+                                                video_title: item.title,
+                                                duration_seconds: item.durationSeconds,
+                                                direction,
+                                                current_title: a.title,
+                                              }),
+                                            })
+                                            if (!res.ok) throw new Error('Could not regenerate assignment.')
+                                            const data = (await res.json()) as { assignment: Record<string, unknown> }
+                                            const raw = data.assignment
+                                            await replaceAssignment(roadmap.id, item.id, a.id, {
+                                              id: a.id,
+                                              title: String(raw.title),
+                                              goal: String(raw.goal),
+                                              scenario: String(raw.scenario),
+                                              difficulty: (raw.difficulty as 'easy' | 'medium' | 'hard') ?? 'medium',
+                                              estimatedMinutes: Number(raw.estimated_minutes ?? 15),
+                                              taskType: String(raw.task_type ?? 'build'),
+                                              steps: (raw.steps as string[]) ?? [],
+                                              doneWhen: String(raw.done_when ?? ''),
+                                              hint: (raw.hint as string | null) ?? null,
+                                              timestamp: String(raw.timestamp ?? '00:00'),
+                                              concepts: (raw.concepts as string[]) ?? [],
+                                              prerequisites: (raw.prerequisites as string[]) ?? [],
+                                              sources: ((raw.sources as Array<Record<string, unknown>>) ?? []).map((s) => ({
+                                                label: String(s.label),
+                                                url: String(s.url),
+                                              })),
+                                            })
+                                          } catch (err) {
+                                            setRegenError(err instanceof Error ? err.message : 'Regeneration failed.')
+                                          } finally {
+                                            setRegenBusy(null)
+                                          }
+                                        }
+
+                                        return (
+                                          <div
+                                            key={a.id}
+                                            className={`space-y-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-xs ${
+                                              isDone ? 'opacity-70' : ''
+                                            }`}
+                                          >
+                                            <div className="flex flex-wrap items-start justify-between gap-2">
+                                              <label className="flex cursor-pointer items-start gap-2 font-semibold">
+                                                <input
+                                                  type="checkbox"
+                                                  checked={isDone}
+                                                  onChange={() => void toggleAssignment(roadmap.id, item.id, a.id)}
+                                                  className="mt-0.5 h-4 w-4"
+                                                />
+                                                <span className={isDone ? 'line-through' : ''}>{a.title}</span>
+                                              </label>
+                                              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                                <span className="rounded bg-[var(--surface)] px-2 py-0.5 font-medium capitalize">{a.taskType.replace('_', ' ')}</span>
+                                                <span className="rounded bg-[var(--surface)] px-2 py-0.5 font-medium capitalize">{a.difficulty}</span>
+                                                <span className="rounded bg-[var(--surface)] px-2 py-0.5 text-[var(--muted)]">{a.estimatedMinutes}m</span>
+                                                <span className="rounded bg-[var(--surface)] px-2 py-0.5 text-[var(--muted)]">@{a.timestamp}</span>
+                                              </div>
+                                            </div>
+                                            <p className="text-[var(--muted)]"><strong className="text-[var(--ink)]">Goal:</strong> {a.goal}</p>
+                                            <p className="text-[var(--muted)]"><strong className="text-[var(--ink)]">Scenario:</strong> {a.scenario}</p>
+                                            {a.steps.length > 0 && (
+                                              <ol className="list-decimal space-y-1 pl-5 text-[var(--muted)]">
+                                                {a.steps.map((st, idx) => (
+                                                  <li key={idx}>{st}</li>
+                                                ))}
+                                              </ol>
+                                            )}
+                                            <p className="text-[var(--muted)]"><strong className="text-[var(--ink)]">Done when:</strong> {a.doneWhen}</p>
+                                            {a.hint && (
+                                              <div>
+                                                <button
+                                                  type="button"
+                                                  onClick={() => setVisibleHints((h) => ({ ...h, [a.id]: !hintOpen }))}
+                                                  className="text-[11px] font-semibold text-[var(--accent)] hover:underline"
+                                                >
+                                                  {hintOpen ? 'Hide hint' : 'Show hint'}
+                                                </button>
+                                                {hintOpen && <p className="mt-1 text-[11px] text-[var(--muted)]">{a.hint}</p>}
+                                              </div>
+                                            )}
+                                            {a.sources.length > 0 && (
+                                              <div className="flex flex-wrap gap-2 text-[11px]">
+                                                {a.sources.map((src) => (
+                                                  <a
+                                                    key={src.url}
+                                                    href={src.url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-[var(--accent)] hover:underline"
+                                                  >
+                                                    {src.label} ↗
+                                                  </a>
+                                                ))}
+                                              </div>
+                                            )}
+                                            <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+                                              <button
+                                                type="button"
+                                                disabled={regenBusy === a.id}
+                                                onClick={() => void handleRegen('regenerate')}
+                                                className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 hover:border-[var(--accent)] disabled:opacity-50"
+                                              >
+                                                {regenBusy === a.id ? 'Updating...' : 'Regenerate'}
+                                              </button>
+                                              <button
+                                                type="button"
+                                                disabled={regenBusy === a.id}
+                                                onClick={() => {
+                                                  void setAssignmentFeedback(roadmap.id, item.id, a.id, 'too_easy')
+                                                  void handleRegen('harder')
+                                                }}
+                                                className={`rounded border px-2 py-1 ${fb === 'too_easy' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border)] bg-[var(--surface)]'}`}
+                                              >
+                                                Too Easy
+                                              </button>
+                                              <button
+                                                type="button"
+                                                disabled={regenBusy === a.id}
+                                                onClick={() => {
+                                                  void setAssignmentFeedback(roadmap.id, item.id, a.id, 'too_hard')
+                                                  void handleRegen('easier')
+                                                }}
+                                                className={`rounded border px-2 py-1 ${fb === 'too_hard' ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border)] bg-[var(--surface)]'}`}
+                                              >
+                                                Too Hard
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => void setAssignmentFeedback(roadmap.id, item.id, a.id, 'helpful')}
+                                                className={`rounded border px-2 py-1 ${fb === 'helpful' ? 'border-emerald-500 text-emerald-500' : 'border-[var(--border)] bg-[var(--surface)]'}`}
+                                              >
+                                                Very Helpful
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => void setAssignmentFeedback(roadmap.id, item.id, a.id, 'not_relevant')}
+                                                className={`rounded border px-2 py-1 ${fb === 'not_relevant' ? 'border-red-500 text-red-500' : 'border-[var(--border)] bg-[var(--surface)]'}`}
+                                              >
+                                                Not Relevant
+                                              </button>
+                                            </div>
+                                          </div>
+                                        )
+                                      })}
+                                    </div>
+                                  )}
+                                </>
+                              )
+                            })()}
                           </div>
-                        </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center justify-between gap-2 pl-6 text-xs">
+                            <label className="flex cursor-pointer items-center gap-2">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(p.taskCompletedAt)}
+                                onChange={() => toggleTask(roadmap.id, item.id)}
+                                className="h-4 w-4"
+                              />
+                              <span>
+                                {item.practiceTask.startsWith('Build a small example applying video ')
+                                  ? smartAssignment(item.title)
+                                  : item.practiceTask}
+                              </span>
+                            </label>
+                            <div className="flex items-center gap-1 text-[var(--muted)]">
+                              <input
+                                type="number"
+                                min={0}
+                                max={180}
+                                value={p.practiceMinutesOverride ?? item.practiceMinutes}
+                                onChange={(e) => setPracticeMinutes(roadmap.id, item.id, Number(e.target.value))}
+                                aria-label="Practice minutes"
+                                className="w-14 rounded border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 text-right text-xs"
+                              />
+                              <span>min</span>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )
                   })}

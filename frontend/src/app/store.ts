@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { PlanSettings, Roadmap } from '../domain/types'
+import type { Assignment, AssignmentFeedback, PlanSettings, Roadmap } from '../domain/types'
 import {
   STORAGE_SCHEMA_VERSION,
   repository,
@@ -25,6 +25,9 @@ interface AppState {
   addRoadmap: (roadmap: Roadmap) => Promise<void>
   toggleVideo: (roadmapId: string, itemId: string) => Promise<void>
   toggleTask: (roadmapId: string, itemId: string) => Promise<void>
+  toggleAssignment: (roadmapId: string, itemId: string, assignmentId: string) => Promise<void>
+  replaceAssignment: (roadmapId: string, itemId: string, assignmentId: string, next: Assignment) => Promise<void>
+  setAssignmentFeedback: (roadmapId: string, itemId: string, assignmentId: string, fb: AssignmentFeedback) => Promise<void>
   toggleSkip: (roadmapId: string, itemId: string) => Promise<void>
   setPracticeMinutes: (roadmapId: string, itemId: string, minutes: number) => Promise<void>
   updateSettings: (roadmapId: string, patch: Partial<PlanSettings>) => Promise<void>
@@ -95,6 +98,85 @@ export const useAppStore = create<AppState>((set, get) => ({
         [itemId]: {
           ...cur,
           taskCompletedAt: cur.taskCompletedAt ? undefined : new Date().toISOString(),
+        },
+      },
+    }
+    await repository.save(nextRec)
+    set((s) => ({
+      roadmaps: s.roadmaps.map((r) => (r.roadmap.id === roadmapId ? nextRec : r)),
+    }))
+  },
+
+  toggleAssignment: async (roadmapId, itemId, assignmentId) => {
+    const rec = get().roadmaps.find((r) => r.roadmap.id === roadmapId)
+    if (!rec) return
+    const item = rec.roadmap.items.find((it) => it.id === itemId)
+    const cur = rec.progress[itemId] ?? {}
+    const prevMap = { ...(cur.assignmentsCompleted ?? {}) }
+    if (prevMap[assignmentId]) {
+      delete prevMap[assignmentId]
+    } else {
+      prevMap[assignmentId] = new Date().toISOString()
+    }
+    const allIds = (item?.assignments ?? []).map((a) => a.id)
+    const allDone = allIds.length > 0 && allIds.every((aid) => Boolean(prevMap[aid]))
+    const nextRec: StoredRoadmap = {
+      ...rec,
+      updatedAt: new Date().toISOString(),
+      progress: {
+        ...rec.progress,
+        [itemId]: {
+          ...cur,
+          assignmentsCompleted: prevMap,
+          taskCompletedAt: allDone ? new Date().toISOString() : undefined,
+        },
+      },
+    }
+    await repository.save(nextRec)
+    set((s) => ({
+      roadmaps: s.roadmaps.map((r) => (r.roadmap.id === roadmapId ? nextRec : r)),
+    }))
+  },
+
+  replaceAssignment: async (roadmapId, itemId, assignmentId, next) => {
+    const rec = get().roadmaps.find((r) => r.roadmap.id === roadmapId)
+    if (!rec) return
+    const nextItems = rec.roadmap.items.map((it) => {
+      if (it.id !== itemId || !it.assignments) return it
+      const updated = it.assignments.map((a) => (a.id === assignmentId ? { ...next, id: assignmentId } : a))
+      const totalMins = updated.reduce((acc, a) => acc + a.estimatedMinutes, 0)
+      return { ...it, assignments: updated, practiceMinutes: totalMins }
+    })
+    const cur = rec.progress[itemId] ?? {}
+    const prevCompleted = { ...(cur.assignmentsCompleted ?? {}) }
+    delete prevCompleted[assignmentId]
+    const nextRec: StoredRoadmap = {
+      ...rec,
+      updatedAt: new Date().toISOString(),
+      roadmap: { ...rec.roadmap, items: nextItems },
+      progress: {
+        ...rec.progress,
+        [itemId]: { ...cur, assignmentsCompleted: prevCompleted, taskCompletedAt: undefined },
+      },
+    }
+    await repository.save(nextRec)
+    set((s) => ({
+      roadmaps: s.roadmaps.map((r) => (r.roadmap.id === roadmapId ? nextRec : r)),
+    }))
+  },
+
+  setAssignmentFeedback: async (roadmapId, itemId, assignmentId, fb) => {
+    const rec = get().roadmaps.find((r) => r.roadmap.id === roadmapId)
+    if (!rec) return
+    const cur = rec.progress[itemId] ?? {}
+    const nextRec: StoredRoadmap = {
+      ...rec,
+      updatedAt: new Date().toISOString(),
+      progress: {
+        ...rec.progress,
+        [itemId]: {
+          ...cur,
+          assignmentFeedback: { ...(cur.assignmentFeedback ?? {}), [assignmentId]: fb },
         },
       },
     }

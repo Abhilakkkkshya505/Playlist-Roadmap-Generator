@@ -23,17 +23,40 @@ function mapApiRoadmap(raw: Record<string, unknown>): Roadmap {
       learningObjectives: (p.learning_objectives as string[]) ?? [],
       itemIds: (p.item_ids as string[]) ?? [],
     })),
-    items: itemsRaw.map((it) => ({
-      id: String(it.id),
-      videoId: String(it.video_id),
-      position: Number(it.position),
-      title: String(it.title),
-      url: String(it.url),
-      durationSeconds: Number(it.duration_seconds),
-      takeaway: String(it.takeaway),
-      practiceTask: String(it.practice_task),
-      practiceMinutes: Number(it.practice_minutes),
-    })),
+    items: itemsRaw.map((it) => {
+      const rawAssignments = (it.assignments as Array<Record<string, unknown>>) ?? []
+      return {
+        id: String(it.id),
+        videoId: String(it.video_id),
+        position: Number(it.position),
+        title: String(it.title),
+        url: String(it.url),
+        durationSeconds: Number(it.duration_seconds),
+        takeaway: String(it.takeaway),
+        practiceTask: String(it.practice_task),
+        practiceMinutes: Number(it.practice_minutes),
+        transcriptSource: (it.transcript_source as 'manual' | 'auto' | 'none') ?? 'none',
+        assignments: rawAssignments.map((a) => ({
+          id: String(a.id),
+          title: String(a.title),
+          goal: String(a.goal),
+          scenario: String(a.scenario),
+          difficulty: (a.difficulty as 'easy' | 'medium' | 'hard') ?? 'medium',
+          estimatedMinutes: Number(a.estimated_minutes ?? 15),
+          taskType: String(a.task_type ?? 'build'),
+          steps: (a.steps as string[]) ?? [],
+          doneWhen: String(a.done_when ?? ''),
+          hint: (a.hint as string | null) ?? null,
+          timestamp: String(a.timestamp ?? '00:00'),
+          concepts: (a.concepts as string[]) ?? [],
+          prerequisites: (a.prerequisites as string[]) ?? [],
+          sources: ((a.sources as Array<Record<string, unknown>>) ?? []).map((s) => ({
+            label: String(s.label),
+            url: String(s.url),
+          })),
+        })),
+      }
+    }),
   }
 }
 
@@ -141,8 +164,14 @@ export function HomePage() {
           </div>
         )}
         {error && (
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400" role="alert">
-            {error}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400" role="alert">
+            <span>{error}</span>
+            <button
+              type="submit"
+              className="rounded-md bg-red-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-red-700"
+            >
+              Retry
+            </button>
           </div>
         )}
       </form>

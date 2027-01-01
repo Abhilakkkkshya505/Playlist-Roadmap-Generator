@@ -1,3 +1,25 @@
+export interface AssignmentSource {
+  label: string
+  url: string
+}
+
+export interface Assignment {
+  id: string
+  title: string
+  goal: string
+  scenario: string
+  difficulty: 'easy' | 'medium' | 'hard'
+  estimatedMinutes: number
+  taskType: string
+  steps: string[]
+  doneWhen: string
+  hint?: string | null
+  timestamp: string
+  concepts: string[]
+  prerequisites: string[]
+  sources: AssignmentSource[]
+}
+
 export interface RoadmapItem {
   id: string
   videoId: string
@@ -8,6 +30,8 @@ export interface RoadmapItem {
   takeaway: string
   practiceTask: string
   practiceMinutes: number
+  transcriptSource?: 'manual' | 'auto' | 'none'
+  assignments?: Assignment[]
 }
 
 export interface RoadmapPhase {
@@ -31,12 +55,16 @@ export interface Roadmap {
   items: RoadmapItem[]
 }
 
+export type AssignmentFeedback = 'too_easy' | 'too_hard' | 'helpful' | 'not_relevant'
+
 export interface ItemProgress {
   videoCompletedAt?: string // ISO timestamp
   taskCompletedAt?: string  // ISO timestamp
   skipped?: boolean
   watchedSeconds?: number
   practiceMinutesOverride?: number
+  assignmentsCompleted?: Record<string, string>
+  assignmentFeedback?: Record<string, AssignmentFeedback>
 }
 
 export type ProgressMap = Record<string, ItemProgress>

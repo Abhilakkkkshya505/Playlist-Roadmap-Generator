@@ -97,6 +97,63 @@ describe('computeSchedule', () => {
     expect(after.days[5].entries[0].completed).toBe(true)
     expect(after.days[2].entries[0].completed).toBe(false)
   })
+
+  it('sums multi-assignment minutes and tracks partial assignmentsCompleted progress', () => {
+    const rm = makeRoadmap(1, 1800, 15) // 30m video
+    rm.items[0].assignments = [
+      {
+        id: 'a1',
+        title: 'Task 1',
+        goal: 'Goal 1',
+        scenario: 'Scenario 1',
+        difficulty: 'easy',
+        estimatedMinutes: 10,
+        taskType: 'Predict output',
+        steps: ['Step 1'],
+        doneWhen: 'Done 1',
+        timestamp: '02:00',
+        concepts: ['basics'],
+        prerequisites: [],
+        sources: [],
+      },
+      {
+        id: 'a2',
+        title: 'Task 2',
+        goal: 'Goal 2',
+        scenario: 'Scenario 2',
+        difficulty: 'medium',
+        estimatedMinutes: 20,
+        taskType: 'Build',
+        steps: ['Step 1'],
+        doneWhen: 'Done 2',
+        timestamp: '05:00',
+        concepts: ['layout'],
+        prerequisites: ['basics'],
+        sources: [],
+      },
+    ]
+
+    const empty = computeSchedule(rm, {}, { hoursPerDay: 2, playbackSpeed: 1 }, '2027-01-01')
+    expect(empty.remainingMinutes).toBe(60) // 30m video + 10m + 20m
+    expect(empty.days[0].totalMinutes).toBe(60)
+    expect(empty.completionPercentage).toBe(0)
+
+    const partial = computeSchedule(
+      rm,
+      {
+        'item-1': {
+          videoCompletedAt: '2027-01-01T10:00:00Z',
+          assignmentsCompleted: { a1: '2027-01-01T10:10:00Z' },
+        },
+      },
+      { hoursPerDay: 2, playbackSpeed: 1 },
+      '2027-01-01',
+    )
+    // 30m video + 10m a1 completed = 40m / 60m = 67%
+    expect(partial.completionPercentage).toBe(67)
+    expect(partial.remainingMinutes).toBe(20)
+    expect(partial.days[0].entries[0].completed).toBe(false)
+  })
 })
 
 describe('solveHoursPerDayForTarget', () => {

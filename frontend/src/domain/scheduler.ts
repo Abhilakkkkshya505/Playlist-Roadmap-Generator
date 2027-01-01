@@ -116,11 +116,23 @@ export function computeSchedule(
     if (p.skipped) continue
 
     const video1x = item.durationSeconds / 60
-    const practice = p.practiceMinutesOverride ?? item.practiceMinutes
+    const assignments = item.assignments ?? []
+    const totalAssignmentsMins = assignments.length > 0
+      ? assignments.reduce((acc, a) => acc + a.estimatedMinutes, 0)
+      : item.practiceMinutes
+    const practice = p.practiceMinutesOverride ?? totalAssignmentsMins
     total1xMinutes += video1x + practice
 
     const videoDone = Boolean(p.videoCompletedAt)
-    const taskDone = Boolean(p.taskCompletedAt)
+    let taskDone = Boolean(p.taskCompletedAt)
+    let completedPracticeMins = taskDone ? practice : 0
+    if (assignments.length > 0 && p.assignmentsCompleted) {
+      const doneAssignments = assignments.filter((a) => Boolean(p.assignmentsCompleted?.[a.id]))
+      taskDone = doneAssignments.length === assignments.length
+      if (!taskDone && doneAssignments.length > 0) {
+        completedPracticeMins = doneAssignments.reduce((acc, a) => acc + a.estimatedMinutes, 0)
+      }
+    }
 
     if (videoDone) {
       completed1xMinutes += video1x
@@ -128,12 +140,10 @@ export function computeSchedule(
       completed1xMinutes += Math.min(video1x, p.watchedSeconds / 60)
     }
 
-    if (taskDone) {
-      completed1xMinutes += practice
-    }
+    completed1xMinutes += completedPracticeMins
 
     const remVideoSecs = videoDone ? 0 : Math.max(0, item.durationSeconds - (p.watchedSeconds ?? 0))
-    remainingMinutesTotal += remVideoSecs / 60 / speed + (taskDone ? 0 : practice)
+    remainingMinutesTotal += remVideoSecs / 60 / speed + Math.max(0, practice - completedPracticeMins)
 
     allWork.push({
       item,
