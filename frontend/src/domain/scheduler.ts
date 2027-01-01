@@ -32,6 +32,58 @@ function computeStreak(progress: ProgressMap, todayIso: string): number {
   return streak
 }
 
+export const MIN_HOURS_PER_DAY = 0.25
+export const MAX_HOURS_PER_DAY = 12
+
+export interface TargetDaysResult {
+  hoursPerDay: number
+  achievable: boolean
+  achievedDays: number
+}
+
+/**
+ * Finds the smallest hoursPerDay whose actual computeSchedule result
+ * fits within targetDays (counting today as day 1).
+ */
+export function solveHoursPerDayForTarget(
+  roadmap: Roadmap,
+  progress: ProgressMap,
+  settings: PlanSettings,
+  todayIso: string,
+  targetDays: number,
+): TargetDaysResult {
+  const target = Math.max(1, Math.min(365, Math.floor(targetDays) || 1))
+  const countDays = (h: number) =>
+    computeSchedule(roadmap, progress, { ...settings, hoursPerDay: h }, todayIso).days.length
+
+  const maxScheduleDays = countDays(MAX_HOURS_PER_DAY)
+  if (maxScheduleDays === 0) {
+    return { hoursPerDay: settings.hoursPerDay, achievable: true, achievedDays: 0 }
+  }
+  if (maxScheduleDays > target) {
+    return { hoursPerDay: MAX_HOURS_PER_DAY, achievable: false, achievedDays: maxScheduleDays }
+  }
+
+  let lo = MIN_HOURS_PER_DAY
+  let hi = MAX_HOURS_PER_DAY
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2
+    if (countDays(mid) <= target) {
+      hi = mid
+    } else {
+      lo = mid
+    }
+  }
+
+  const rounded = Math.min(MAX_HOURS_PER_DAY, Math.ceil(hi * 100) / 100)
+  const hoursPerDay = countDays(rounded) <= target ? rounded : hi
+  return {
+    hoursPerDay,
+    achievable: true,
+    achievedDays: countDays(hoursPerDay),
+  }
+}
+
 export function computeSchedule(
   roadmap: Roadmap,
   progress: ProgressMap,

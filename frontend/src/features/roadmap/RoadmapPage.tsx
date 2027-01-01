@@ -10,7 +10,11 @@ import {
   getVisiblePageDays,
   stepActiveDay,
 } from '../../domain/dayPagination'
-import { computeSchedule } from '../../domain/scheduler'
+import {
+  MAX_HOURS_PER_DAY,
+  computeSchedule,
+  solveHoursPerDayForTarget,
+} from '../../domain/scheduler'
 
 const HOURS_OPTIONS = [1, 2, 3, 4, 5, 6]
 const SPEED_OPTIONS = [1, 1.25, 1.5, 1.75, 2]
@@ -55,10 +59,15 @@ export function RoadmapPage() {
   const [planView, setPlanView] = useState<'normal' | 'calendar'>('normal')
   const [activeDayNumber, setActiveDayNumber] = useState(1)
   const [currentPage, setCurrentPage] = useState(0)
+  const [targetNotice, setTargetNotice] = useState<string | null>(null)
   const initializedIdRef = useRef<string | null>(null)
   const prevCompletedRef = useRef<Set<string>>(new Set())
   const pageStateRef = useRef({ page: 0, activeDayNumber: 1 })
   pageStateRef.current = { page: currentPage, activeDayNumber }
+  const stripRef = useRef<HTMLDivElement | null>(null)
+  const dayButtonRefs = useRef<Record<number, HTMLButtonElement | null>>({})
+  const [canScrollLeft, setCanScrollLeft] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(false)
 
   const record = roadmaps.find((r) => r.roadmap.id === id)
   const todayIso = new Date().toISOString().slice(0, 10)
@@ -117,6 +126,30 @@ export function RoadmapPage() {
     setActiveDayNumber(next.activeDayNumber)
   }, [record, schedule, completedItemIds])
 
+  const updateStripScroll = () => {
+    const el = stripRef.current
+    if (!el) return
+    setCanScrollLeft(el.scrollLeft > 1)
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1)
+  }
+
+  useEffect(() => {
+    updateStripScroll()
+    const el = stripRef.current
+    if (!el) return
+    window.addEventListener('resize', updateStripScroll)
+    return () => window.removeEventListener('resize', updateStripScroll)
+  }, [schedule?.days.length])
+
+  useEffect(() => {
+    if (!schedule || schedule.days.length === 0) return
+    const clamped = Math.max(1, Math.min(schedule.days.length, activeDayNumber))
+    const btn = dayButtonRefs.current[clamped]
+    if (btn && typeof btn.scrollIntoView === 'function') {
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+    }
+  }, [activeDayNumber, schedule?.days.length])
+
   if (!record || !schedule) {
     return <div className="py-12 text-center text-sm text-[var(--muted)]">Roadmap not found.</div>
   }
@@ -161,32 +194,57 @@ export function RoadmapPage() {
           <span>Streak: {schedule.streakDays}d</span>
         </div>
 
-        {/* Day progress bar (clickable) */}
-        <div
-          className="grid gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5"
-          style={{ gridTemplateColumns: `repeat(${schedule.days.length}, minmax(0, 1fr))` }}
-        >
-          {schedule.days.map((d) => {
-            const isCurrent = d.dayNumber === clampedActiveDay
-            const isPast = d.dayNumber < clampedActiveDay
-            return (
-              <button
-                key={d.dayNumber}
-                type="button"
-                onClick={() => selectDay(d.dayNumber)}
-                title={`Day ${d.dayNumber} (${d.totalMinutes}m)`}
-                className={`flex h-7 items-center justify-center rounded-md px-1 text-xs font-bold transition ${
-                  isPast
-                    ? 'bg-[var(--accent)] text-white'
-                    : isCurrent
-                      ? 'bg-amber-400 text-slate-950'
-                      : 'bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                {d.dayNumber}
-              </button>
-            )
-          })}
+        {/* Day progress bar (fixed-size, scrollable) */}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => stripRef.current?.scrollBy({ left: -240, behavior: 'smooth' })}
+            disabled={!canScrollLeft}
+            aria-label="Scroll days left"
+            className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)] disabled:opacity-40 sm:h-10"
+          >
+            ‹
+          </button>
+          <div
+            ref={stripRef}
+            onScroll={updateStripScroll}
+            className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto scroll-smooth rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5"
+          >
+            {schedule.days.map((d) => {
+              const isCurrent = d.dayNumber === clampedActiveDay
+              const isCompleted = d.entries.length > 0 && d.entries.every((e) => e.completed)
+              return (
+                <button
+                  key={d.dayNumber}
+                  ref={(el) => {
+                    dayButtonRefs.current[d.dayNumber] = el
+                  }}
+                  type="button"
+                  onClick={() => selectDay(d.dayNumber)}
+                  title={`Day ${d.dayNumber} (${d.totalMinutes}m)${isCompleted ? ' · completed' : ''}`}
+                  aria-current={isCurrent ? 'date' : undefined}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-xs font-bold transition sm:h-10 sm:w-10 ${
+                    isCurrent
+                      ? 'bg-amber-400 text-slate-950 ring-2 ring-[var(--accent)]/50'
+                      : isCompleted
+                        ? 'bg-[var(--accent)] text-white'
+                        : 'bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {d.dayNumber}
+                </button>
+              )
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => stripRef.current?.scrollBy({ left: 240, behavior: 'smooth' })}
+            disabled={!canScrollRight}
+            aria-label="Scroll days right"
+            className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)] disabled:opacity-40 sm:h-10"
+          >
+            ›
+          </button>
         </div>
       </header>
 
@@ -252,14 +310,24 @@ export function RoadmapPage() {
             type="number"
             min={1}
             max={365}
-            value={schedule.remainingDays || 1}
+            value={schedule.days.length || 1}
             onChange={(e) => {
               const target = Math.max(1, Math.min(365, Number(e.target.value) || 1))
-              const neededHours = Math.min(12, Math.max(0.25, Number((schedule.remainingMinutes / 60 / target).toFixed(2))))
-              void updateSettings(roadmap.id, { hoursPerDay: neededHours })
+              const result = solveHoursPerDayForTarget(roadmap, progress, settings, todayIso, target)
+              setTargetNotice(
+                result.achievable
+                  ? null
+                  : `Can't fit in ${target} ${target === 1 ? 'day' : 'days'} (max ${MAX_HOURS_PER_DAY}h/day). Showing shortest plan: ${result.achievedDays} days.`,
+              )
+              void updateSettings(roadmap.id, { hoursPerDay: result.hoursPerDay })
             }}
             className="min-h-[44px] w-24 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold"
           />
+          {targetNotice && (
+            <p className="max-w-xs text-[11px] font-medium text-amber-600 dark:text-amber-400">
+              {targetNotice}
+            </p>
+          )}
         </div>
       </section>
 

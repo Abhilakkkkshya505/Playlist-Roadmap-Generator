@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeSchedule } from './scheduler'
+import { computeSchedule, MAX_HOURS_PER_DAY, solveHoursPerDayForTarget } from './scheduler'
 import type { ProgressMap, Roadmap } from './types'
 
 function makeRoadmap(count: number, durationSeconds = 1800, practiceMinutes = 15): Roadmap {
@@ -96,5 +96,48 @@ describe('computeSchedule', () => {
     expect(after.days[1].entries[0].completed).toBe(true)
     expect(after.days[5].entries[0].completed).toBe(true)
     expect(after.days[2].entries[0].completed).toBe(false)
+  })
+})
+
+describe('solveHoursPerDayForTarget', () => {
+  it('never exceeds target days for 1, 7, 50, and 365 across speeds', () => {
+    const rm = makeRoadmap(60, 3600, 15) // 60h video + 15h practice = 75h at 1x
+    const speeds = [1, 1.25, 1.5, 2]
+    const targets = [1, 7, 50, 365]
+
+    for (const speed of speeds) {
+      for (const target of targets) {
+        const res = solveHoursPerDayForTarget(rm, {}, { hoursPerDay: 2, playbackSpeed: speed }, '2027-01-01', target)
+        const sched = computeSchedule(rm, {}, { hoursPerDay: res.hoursPerDay, playbackSpeed: speed }, '2027-01-01')
+
+        expect(sched.days[0].dateIso).toBe('2027-01-01') // today is day 1
+        expect(sched.completionDateIso).toBe(sched.days[sched.days.length - 1].dateIso)
+        if (res.achievable) {
+          expect(sched.days.length).toBeLessThanOrEqual(target)
+          expect(res.achievedDays).toBe(sched.days.length)
+        } else {
+          expect(res.hoursPerDay).toBe(MAX_HOURS_PER_DAY)
+          expect(res.achievedDays).toBeGreaterThan(target)
+          expect(sched.days.length).toBe(res.achievedDays)
+        }
+      }
+    }
+  })
+
+  it('fits partly completed courses within target days', () => {
+    const rm = makeRoadmap(50, 3600, 15)
+    const progress: ProgressMap = {}
+    for (let i = 1; i <= 10; i++) {
+      progress[`item-${i}`] = {
+        videoCompletedAt: '2027-01-01T10:00:00Z',
+        taskCompletedAt: '2027-01-01T10:15:00Z',
+      }
+    }
+
+    const res = solveHoursPerDayForTarget(rm, progress, { hoursPerDay: 2, playbackSpeed: 1 }, '2027-01-01', 50)
+    const sched = computeSchedule(rm, progress, { hoursPerDay: res.hoursPerDay, playbackSpeed: 1 }, '2027-01-01')
+    expect(res.achievable).toBe(true)
+    expect(sched.days.length).toBeLessThanOrEqual(50)
+    expect(sched.remainingDays).toBeLessThanOrEqual(50)
   })
 })
