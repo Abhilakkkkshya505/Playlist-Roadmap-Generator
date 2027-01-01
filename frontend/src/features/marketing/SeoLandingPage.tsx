@@ -18,7 +18,10 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
       <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <Link to="/" className="flex items-center gap-2 text-sm font-bold tracking-tight">
-            <img src="/favicon.jpg" alt="Playlist Roadmap" width={28} height={28} className="h-7 w-7 rounded-lg object-cover" />
+            <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" className="h-7 w-7 rounded-lg">
+              <rect width="28" height="28" rx="7" fill="#0b1223" />
+              <path d="M10 8.5v11l9.5-5.5L10 8.5z" fill="#fbbf24" />
+            </svg>
             <span>Playlist Roadmap</span>
           </Link>
           <Link to="/app" className="rounded-lg bg-[var(--ink)] px-3.5 py-1.5 text-xs font-semibold text-[var(--bg)]">

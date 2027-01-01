@@ -219,6 +219,10 @@ for (const item of ROUTES) {
       /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/s,
       `<meta property="og:url" content="${canonical}" />`,
     )
+    .replace(
+      /<link\s+rel="stylesheet"([^>]*)>/g,
+      '<link rel="stylesheet"$1 media="print" onload="this.media=\'all\'">',
+    )
     .replace('<div id="root"></div>', `<div id="root">${item.bodyHtml.trim()}</div>`)
 
   const outPath =
