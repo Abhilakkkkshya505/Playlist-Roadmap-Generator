@@ -72,6 +72,39 @@ const ROUTES = [
         <p>Paste a playlist URL to get topic phases, AI-generated takeaways, practice tasks, and a live day-by-day schedule.</p>
       </main>`,
   },
+  {
+    route: '/youtube-playlist-planner',
+    title: 'YouTube Playlist Planner — Free AI Study Schedule & Course Tracker',
+    description:
+      'Turn any YouTube playlist into a structured study plan with topic phases, practical assignments, and a day-by-day schedule. Free, no sign-up required.',
+    bodyHtml: `
+      <main>
+        <h1>Turn Any YouTube Playlist Into a Study Plan</h1>
+        <p>Paste any public or unlisted YouTube playlist URL to get topic phases, hands-on practice tasks, and an adaptive daily schedule.</p>
+      </main>`,
+  },
+  {
+    route: '/youtube-playlist-length-calculator',
+    title: 'YouTube Playlist Length Calculator + Daily Study Schedule',
+    description:
+      'Calculate the exact duration of any YouTube playlist at 1x, 1.25x, 1.5x, or 2x speed and turn it into a day-by-day study schedule in seconds.',
+    bodyHtml: `
+      <main>
+        <h1>YouTube Playlist Length Calculator &amp; Schedule Builder</h1>
+        <p>See how long a YouTube course really takes at your playback speed and convert it into a realistic day-by-day study roadmap.</p>
+      </main>`,
+  },
+  {
+    route: '/youtube-playlist-to-course',
+    title: 'YouTube Playlist to Course Converter (Free, No Login)',
+    description:
+      'Convert any YouTube playlist into a structured online course with modules, takeaways, coding/study assignments, and progress tracking.',
+    bodyHtml: `
+      <main>
+        <h1>Convert Any YouTube Playlist Into a Real Course</h1>
+        <p>Transform scattered YouTube tutorials into a structured, distraction-free course complete with modules, practical assignments, and progress tracking.</p>
+      </main>`,
+  },
 ]
 
 for (const item of ROUTES) {
