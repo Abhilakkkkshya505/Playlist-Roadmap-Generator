@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAppStore } from '../../app/store'
 import { useSeoMeta } from '../../app/useSeoMeta'
+import { trackEvent } from '../../app/analytics'
 import {
   DAYS_PER_PAGE,
   clampPage,
@@ -200,11 +201,34 @@ export function RoadmapPage() {
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           Finish in {schedule.remainingDays} {schedule.remainingDays === 1 ? 'day' : 'days'}
         </h1>
-        <div className="flex flex-wrap gap-4 text-xs text-[var(--muted)]">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--muted)]">
           <span>{schedule.completionPercentage}% complete</span>
           <span>{Math.round(schedule.remainingMinutes / 60)}h {schedule.remainingMinutes % 60}m left</span>
           <span>Finish: {schedule.completionDateIso}</span>
           <span>Streak: {schedule.streakDays}d</span>
+          <button
+            type="button"
+            onClick={() => {
+              const shareUrl = `https://playlist-roadmap-generator.vercel.app/app?url=${encodeURIComponent(roadmap.sourceUrl)}&utm_source=share&utm_medium=roadmap`
+              void navigator.clipboard?.writeText(shareUrl)
+              trackEvent('share_clicked', { share_type: 'plan_link' })
+            }}
+            className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)] hover:border-[var(--accent)]"
+          >
+            Share Plan
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const shareUrl = `https://playlist-roadmap-generator.vercel.app/app?url=${encodeURIComponent(roadmap.sourceUrl)}&utm_source=share&utm_medium=progress`
+              const text = `Studying "${roadmap.title}" — ${schedule.completionPercentage}% complete (${schedule.streakDays}d streak) with Playlist Roadmap Generator: ${shareUrl}`
+              void navigator.clipboard?.writeText(text)
+              trackEvent('share_clicked', { share_type: 'progress_summary' })
+            }}
+            className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)] hover:border-[var(--accent)]"
+          >
+            Copy Progress
+          </button>
         </div>
 
         {/* Day progress bar (fixed-size, scrollable) */}
