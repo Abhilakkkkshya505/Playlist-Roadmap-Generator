@@ -225,4 +225,86 @@ export const SEO_LANDING_PAGES: SeoLandingConfig[] = [
       { label: 'YouTube Playlist Length Calculator', to: '/youtube-playlist-length-calculator' },
     ],
   },
+  {
+    path: '/ai-study-planner',
+    breadcrumb: 'AI Study Planner',
+    title: 'Free AI Study Planner for YouTube Courses & Students',
+    description:
+      'Build a personalized AI study plan from any YouTube playlist. Get topic phases, practical assignments, and a daily schedule with zero sign-up.',
+    h1: 'Free AI Study Planner With Hands-On Assignments',
+    subtitle:
+      'Turn passive video watching into an active study system. Paste any YouTube playlist to get structured phases, rotating practice tasks, and an adaptive schedule.',
+    steps: [
+      { title: '1. Paste any course playlist', body: 'Works with coding, CS, math, design, and exam-prep playlists.' },
+      { title: '2. AI builds your syllabus', body: 'Generates takeaways and Build, Debug, Predict Output, or Explain tasks.' },
+      { title: '3. Adapt as you go', body: 'Skip videos, change hours/day, or export to Google Calendar (.ics).' },
+    ],
+    faqs: [
+      {
+        q: 'Is the AI study planner really free?',
+        a: 'Yes—100% free with no credit card or account required.',
+      },
+      {
+        q: 'Where is my study data saved?',
+        a: 'Locally in your browser (IndexedDB) with one-click JSON backup export.',
+      },
+    ],
+    related: [
+      { label: 'YouTube Playlist Planner', to: '/youtube-playlist-planner' },
+      { label: 'Programming Roadmap', to: '/programming-roadmap' },
+      { label: 'Study Guides', to: '/guides' },
+    ],
+  },
+  {
+    path: '/compare/syncstudy-alternative',
+    breadcrumb: 'SyncStudy Alternative',
+    title: 'SyncStudy Alternative — Free, Local-First YouTube Course Planner',
+    description:
+      'Looking for a free, open-source SyncStudy alternative with no login required? Compare Playlist Roadmap Generator vs SyncStudy.',
+    h1: 'A Free, Local-First Alternative to SyncStudy',
+    subtitle:
+      'Get structured YouTube playlist phases, hands-on practice assignments, and adaptive daily scheduling without creating an account or locking your data in the cloud.',
+    steps: [
+      { title: 'Zero sign-up friction', body: 'Start immediately in your browser with IndexedDB local-first storage.' },
+      { title: 'Bootcamp-style tasks', body: 'Rotating Build, Debug, Predict Output, and Refactor exercises per video.' },
+      { title: 'Open source (MIT)', body: 'Inspect the code, export JSON/CSV/.ics anytime, and own your data.' },
+    ],
+    faqs: [
+      {
+        q: 'Why choose Playlist Roadmap Generator over SyncStudy?',
+        a: 'No mandatory account, open-source MIT codebase, rotating multi-assignment tasks per video, and instant .ics/CSV export.',
+      },
+    ],
+    related: [
+      { label: 'YouTube Playlist Planner', to: '/youtube-playlist-planner' },
+      { label: 'roadmap.sh Alternative', to: '/compare/roadmap-sh-alternative' },
+      { label: 'Notion vs Playlist Roadmap', to: '/guides/notion-vs-playlist-roadmap' },
+    ],
+  },
+  {
+    path: '/compare/roadmap-sh-alternative',
+    breadcrumb: 'roadmap.sh Alternative',
+    title: 'roadmap.sh Alternative With Video Schedules & Daily Pacing',
+    description:
+      'Compare roadmap.sh with Playlist Roadmap Generator: turn real YouTube video courses into a scheduled, day-by-day study plan.',
+    h1: 'A Scheduled, Video-First Alternative to roadmap.sh',
+    subtitle:
+      'roadmap.sh gives you static topic checklists. Playlist Roadmap Generator takes the actual YouTube course you want to watch and schedules every day around your hours.',
+    steps: [
+      { title: 'Real video courses', body: 'Starts from any YouTube playlist instead of abstract topic boxes.' },
+      { title: 'Playback-speed math', body: 'Calculates exact finish dates at 1x, 1.25x, 1.5x, or 2x speed.' },
+      { title: 'Guided practice', body: 'Generates concrete assignments with steps and official doc links.' },
+    ],
+    faqs: [
+      {
+        q: 'Can I use both roadmap.sh and Playlist Roadmap Generator?',
+        a: 'Yes—use roadmap.sh to pick a career track, then paste a YouTube playlist for each skill into Playlist Roadmap Generator to actually finish it.',
+      },
+    ],
+    related: [
+      { label: 'Programming Roadmap', to: '/programming-roadmap' },
+      { label: 'Python Roadmap', to: '/python-roadmap' },
+      { label: 'DSA Roadmap', to: '/dsa-roadmap' },
+    ],
+  },
 ]

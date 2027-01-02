@@ -193,6 +193,39 @@ const ROUTES = [
         <p>Compare manual Notion databases with automated playlist extraction, video splitting, and .ics calendar export.</p>
       </main>`,
   },
+  {
+    route: '/ai-study-planner',
+    title: 'Free AI Study Planner for YouTube Courses &amp; Students',
+    description:
+      'Build a personalized AI study plan from any YouTube playlist. Get topic phases, practical assignments, and a daily schedule with zero sign-up.',
+    bodyHtml: `
+      <main>
+        <h1>Free AI Study Planner With Hands-On Assignments</h1>
+        <p>Turn passive video watching into an active study system with structured phases, rotating practice tasks, and an adaptive schedule.</p>
+      </main>`,
+  },
+  {
+    route: '/compare/syncstudy-alternative',
+    title: 'SyncStudy Alternative — Free, Local-First YouTube Course Planner',
+    description:
+      'Looking for a free, open-source SyncStudy alternative with no login required? Compare Playlist Roadmap Generator vs SyncStudy.',
+    bodyHtml: `
+      <main>
+        <h1>A Free, Local-First Alternative to SyncStudy</h1>
+        <p>Get structured YouTube playlist phases, hands-on practice assignments, and adaptive daily scheduling without creating an account.</p>
+      </main>`,
+  },
+  {
+    route: '/compare/roadmap-sh-alternative',
+    title: 'roadmap.sh Alternative With Video Schedules &amp; Daily Pacing',
+    description:
+      'Compare roadmap.sh with Playlist Roadmap Generator: turn real YouTube video courses into a scheduled, day-by-day study plan.',
+    bodyHtml: `
+      <main>
+        <h1>A Scheduled, Video-First Alternative to roadmap.sh</h1>
+        <p>Turn any YouTube course into a scheduled, day-by-day study plan with playback-speed math and practice assignments.</p>
+      </main>`,
+  },
 ]
 
 for (const item of ROUTES) {

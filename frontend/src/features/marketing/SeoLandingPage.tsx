@@ -77,6 +77,20 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
 
         <section className="space-y-4">
           <h2 className="font-display text-2xl">Frequently Asked Questions</h2>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: config.faqs.map((f) => ({
+                  '@type': 'Question',
+                  name: f.q,
+                  acceptedAnswer: { '@type': 'Answer', text: f.a },
+                })),
+              }),
+            }}
+          />
           <div className="space-y-3">
             {config.faqs.map((f) => (
               <div key={f.q} className="glass-panel rounded-xl p-5">
