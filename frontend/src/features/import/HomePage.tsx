@@ -72,17 +72,13 @@ export function HomePage() {
   const [stage, setStage] = useState<string | null>(null)
   const [statusMsg, setStatusMsg] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [ambiguousUrl, setAmbiguousUrl] = useState<string | null>(null)
   const navigate = useNavigate()
   const { roadmaps, addRoadmap } = useAppStore()
   const todayIso = new Date().toISOString().slice(0, 10)
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault()
-    const trimmed = url.trim()
-    if (!trimmed.includes('list=')) {
-      setError('Please paste a YouTube URL containing a playlist ID (?list=...).')
-      return
-    }
+  async function startGeneration(trimmed: string) {
+    setAmbiguousUrl(null)
     setError(null)
     setStage('queued')
     setStatusMsg('Starting job...')
@@ -162,6 +158,34 @@ export function HomePage() {
     }
   }
 
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    const trimmed = url.trim()
+    const hasList = trimmed.includes('list=')
+    const hasVideo = trimmed.includes('v=') || trimmed.includes('youtu.be/')
+    if (!hasList && !hasVideo) {
+      setError('Please paste a YouTube playlist URL (?list=...) or single video URL (watch?v=... or youtu.be/...).')
+      return
+    }
+    if (hasList && hasVideo) {
+      setError(null)
+      setAmbiguousUrl(trimmed)
+      return
+    }
+    void startGeneration(trimmed)
+  }
+
+  function stripListParam(raw: string): string {
+    try {
+      const u = new URL(raw)
+      u.searchParams.delete('list')
+      u.searchParams.delete('index')
+      return u.toString()
+    } catch {
+      return raw
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-8 py-8">
       <div className="space-y-2">
@@ -175,8 +199,27 @@ export function HomePage() {
 
       <form onSubmit={handleSubmit} className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
         <label htmlFor="playlist-url" className="block text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-          YouTube Playlist URL
+          YouTube Playlist or Long Video URL
         </label>
+        {ambiguousUrl && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/10 p-3 text-xs">
+            <span className="font-medium">This link has both a video and a playlist. Which would you like?</span>
+            <button
+              type="button"
+              onClick={() => void startGeneration(stripListParam(ambiguousUrl))}
+              className="rounded-md bg-[var(--ink)] px-3 py-1 font-semibold text-[var(--bg)]"
+            >
+              Just this video
+            </button>
+            <button
+              type="button"
+              onClick={() => void startGeneration(ambiguousUrl)}
+              className="rounded-md border border-[var(--border)] px-3 py-1 font-semibold"
+            >
+              Full playlist
+            </button>
+          </div>
+        )}
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
             id="playlist-url"
