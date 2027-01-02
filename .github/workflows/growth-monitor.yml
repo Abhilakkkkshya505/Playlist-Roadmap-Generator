@@ -1,0 +1,21 @@
+name: Production Health & Growth Monitor
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check API health
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" https://playlist-roadmap-generator.vercel.app/api/health)
+          echo "API health HTTP $code"
+          test "$code" -eq 200
+      - name: Check homepage
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" https://playlist-roadmap-generator.vercel.app/)
+          echo "Homepage HTTP $code"
+          test "$code" -eq 200
