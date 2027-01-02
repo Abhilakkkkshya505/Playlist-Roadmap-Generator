@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Show, SignInButton, SignOutButton, UserButton, useClerk, useUser } from '@clerk/react'
 import { useAppStore } from '../../app/store'
@@ -10,10 +10,43 @@ const hasClerk = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
 
 type SettingsTabId = 'account' | 'appearance' | 'data'
 
-const TABS: Array<{ id: SettingsTabId; label: string; icon: string; keywords: string }> = [
-  { id: 'account', label: 'Account', icon: '👤', keywords: 'profile sign in sign out clerk delete guest local storage' },
-  { id: 'appearance', label: 'Appearance', icon: '🎨', keywords: 'theme light dark system' },
-  { id: 'data', label: 'Data', icon: '💾', keywords: 'backup export import json delete all' },
+const TABS: Array<{ id: SettingsTabId; label: string; icon: ReactNode; keywords: string }> = [
+  {
+    id: 'account',
+    label: 'Account',
+    icon: (
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <circle cx="10" cy="6.5" r="3" />
+        <path d="M4 16.5c0-3 2.7-4.5 6-4.5s6 1.5 6 4.5" strokeLinecap="round" />
+      </svg>
+    ),
+    keywords: 'profile sign in sign out clerk delete guest local storage',
+  },
+  {
+    id: 'appearance',
+    label: 'Appearance',
+    icon: (
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <circle cx="10" cy="10" r="6.5" />
+        <circle cx="7.5" cy="8.5" r="1" fill="currentColor" />
+        <circle cx="12.5" cy="8.5" r="1" fill="currentColor" />
+        <circle cx="10" cy="13" r="1" fill="currentColor" />
+      </svg>
+    ),
+    keywords: 'theme light dark system',
+  },
+  {
+    id: 'data',
+    label: 'Data',
+    icon: (
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <ellipse cx="10" cy="5.5" rx="5.5" ry="2.5" />
+        <path d="M4.5 5.5v9c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-9" />
+        <path d="M4.5 10c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5" />
+      </svg>
+    ),
+    keywords: 'backup export import json delete all',
+  },
 ]
 
 function AccountSection() {
