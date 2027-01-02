@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { SignInButton, Show, UserButton } from '@clerk/react'
 import { useAppStore } from '../../app/store'
+import { trackEvent } from '../../app/analytics'
 import { useSeoMeta } from '../../app/useSeoMeta'
 import Textmorph from '../../components/originkit/ui/textmorph'
 
@@ -105,6 +106,7 @@ export function LandingPage() {
   }
 
   useEffect(() => {
+    trackEvent('landing_view', { path: '/' })
     void fetchPublicFeedback(0, false)
   }, [])
 

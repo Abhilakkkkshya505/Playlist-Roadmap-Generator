@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSeoMeta } from '../../app/useSeoMeta'
+import { trackEvent } from '../../app/analytics'
 import type { SeoLandingConfig } from './seoPages'
 
 export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
@@ -12,6 +13,10 @@ export function SeoLandingPage({ config }: { config: SeoLandingConfig }) {
     description: config.description,
     canonicalPath: config.path,
   })
+
+  useEffect(() => {
+    trackEvent('landing_view', { path: config.path })
+  }, [config.path])
 
   return (
     <div className="min-h-screen">
