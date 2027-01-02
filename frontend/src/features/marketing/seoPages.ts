@@ -307,4 +307,82 @@ export const SEO_LANDING_PAGES: SeoLandingConfig[] = [
       { label: 'DSA Roadmap', to: '/dsa-roadmap' },
     ],
   },
+  {
+    path: '/youtube-roadmap-generator',
+    breadcrumb: 'YouTube Roadmap Generator',
+    title: 'YouTube Roadmap Generator — Playlists & Long Videos to Study Plans',
+    description:
+      'Turn any YouTube playlist or long tutorial video into a structured study roadmap with phases, practice tasks, and a daily schedule.',
+    h1: 'YouTube Roadmap Generator for Playlists and Long Videos',
+    subtitle:
+      'Whether it is a 60-video playlist or a 6-hour crash course, paste the YouTube link to get topic phases, practice tasks, and an adaptive daily plan.',
+    steps: [
+      { title: '1. Paste playlist or video', body: 'Supports public/unlisted playlists and single long videos.' },
+      { title: '2. Auto-split into sections', body: 'Chapters, description timestamps, or equal time blocks.' },
+      { title: '3. Schedule & export', body: 'Set hours/day and speed (1x–2x), then export to .ics or CSV.' },
+    ],
+    faqs: [
+      {
+        q: 'Can I turn a single 4-hour YouTube video into a roadmap?',
+        a: 'Yes—chapters or timestamps are extracted into 10–30 minute study sections with timestamps.',
+      },
+    ],
+    related: [
+      { label: 'YouTube Playlist Study Planner', to: '/youtube-playlist-study-planner' },
+      { label: 'Long Video Roadmap', to: '/long-video-roadmap' },
+      { label: 'Study Guides', to: '/guides' },
+    ],
+  },
+  {
+    path: '/youtube-playlist-study-planner',
+    breadcrumb: 'YouTube Playlist Study Planner',
+    title: 'YouTube Playlist Study Planner — Free Daily Schedule & Tasks',
+    description:
+      'Plan how to finish any YouTube playlist around your daily hours and playback speed, with hands-on practice tasks and calendar export.',
+    h1: 'YouTube Playlist Study Planner',
+    subtitle:
+      'Stop guessing how long a playlist will take. Build a realistic day-by-day study plan with practice tasks and Google Calendar export.',
+    steps: [
+      { title: '1. Import playlist', body: 'Paste any public or unlisted YouTube playlist URL.' },
+      { title: '2. Set your pace', body: 'Choose hours/day, playback speed, and rest days.' },
+      { title: '3. Track locally', body: 'Progress stays private in your browser (IndexedDB).' },
+    ],
+    faqs: [
+      {
+        q: 'Is this affiliated with YouTube?',
+        a: 'No. Playlist Roadmap Generator is an independent open-source tool and is not affiliated with YouTube or Google.',
+      },
+    ],
+    related: [
+      { label: 'YouTube Roadmap Generator', to: '/youtube-roadmap-generator' },
+      { label: 'Long Video Roadmap', to: '/long-video-roadmap' },
+      { label: 'FAQ', to: '/faq' },
+    ],
+  },
+  {
+    path: '/long-video-roadmap',
+    breadcrumb: 'Long Video Roadmap',
+    title: 'Long Video Roadmap — Split 4-Hour YouTube Videos Into Daily Plans',
+    description:
+      'Split long YouTube lectures and crash courses into 10–30 minute study sections using chapters and timestamps, with a daily schedule.',
+    h1: 'Turn One Long YouTube Video Into a Daily Study Roadmap',
+    subtitle:
+      'Watching a 6-hour one-shot video in one sitting rarely sticks. Split it into structured sections with timestamps, takeaways, and daily pacing.',
+    steps: [
+      { title: '1. Paste video link', body: 'Works with watch?v=, youtu.be/, and ?t= links.' },
+      { title: '2. Smart sectioning', body: 'Uses creator chapters first, then description timestamps, then equal blocks.' },
+      { title: '3. Jump to exact second', body: 'Every section links directly to its timestamp on YouTube.' },
+    ],
+    faqs: [
+      {
+        q: 'What if a long video has no chapters?',
+        a: 'We check description timestamps next, then transcript boundaries, or split into clearly labelled approximate time blocks.',
+      },
+    ],
+    related: [
+      { label: 'YouTube Roadmap Generator', to: '/youtube-roadmap-generator' },
+      { label: 'YouTube Playlist Study Planner', to: '/youtube-playlist-study-planner' },
+      { label: 'About', to: '/about' },
+    ],
+  },
 ]

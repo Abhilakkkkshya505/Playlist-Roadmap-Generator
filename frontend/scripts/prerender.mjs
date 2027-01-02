@@ -242,6 +242,39 @@ const ROUTES = [
         <p>Free, no account required, open source (MIT). Not affiliated with YouTube or Google.</p>
       </main>`,
   },
+  {
+    route: '/youtube-roadmap-generator',
+    title: 'YouTube Roadmap Generator — Playlists &amp; Long Videos to Study Plans',
+    description:
+      'Turn any YouTube playlist or long tutorial video into a structured study roadmap with phases, practice tasks, and a daily schedule.',
+    bodyHtml: `
+      <main>
+        <h1>YouTube Roadmap Generator for Playlists and Long Videos</h1>
+        <p>Paste a YouTube playlist or long video link to get topic phases, practice tasks, and an adaptive daily plan.</p>
+      </main>`,
+  },
+  {
+    route: '/youtube-playlist-study-planner',
+    title: 'YouTube Playlist Study Planner — Free Daily Schedule &amp; Tasks',
+    description:
+      'Plan how to finish any YouTube playlist around your daily hours and playback speed, with hands-on practice tasks and calendar export.',
+    bodyHtml: `
+      <main>
+        <h1>YouTube Playlist Study Planner</h1>
+        <p>Build a realistic day-by-day study plan with practice tasks and Google Calendar export.</p>
+      </main>`,
+  },
+  {
+    route: '/long-video-roadmap',
+    title: 'Long Video Roadmap — Split 4-Hour YouTube Videos Into Daily Plans',
+    description:
+      'Split long YouTube lectures and crash courses into 10–30 minute study sections using chapters and timestamps, with a daily schedule.',
+    bodyHtml: `
+      <main>
+        <h1>Turn One Long YouTube Video Into a Daily Study Roadmap</h1>
+        <p>Split long videos into structured sections with timestamps, takeaways, and daily pacing.</p>
+      </main>`,
+  },
 ]
 
 for (const item of ROUTES) {

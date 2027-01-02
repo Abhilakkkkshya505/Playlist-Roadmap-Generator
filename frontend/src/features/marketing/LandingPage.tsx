@@ -496,6 +496,7 @@ export function LandingPage() {
           <Link to="/privacy" className="hover:text-[var(--ink)]">Privacy Policy</Link>
           <Link to="/terms" className="hover:text-[var(--ink)]">Terms</Link>
         </div>
+        <p className="mt-3 text-[11px]">Not affiliated with YouTube or Google.</p>
       </footer>
     </div>
   )
