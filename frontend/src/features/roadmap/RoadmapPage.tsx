@@ -45,6 +45,7 @@ function smartAssignment(title: string): string {
 }
 
 export function RoadmapPage() {
+  const [copiedType, setCopiedType] = useState<'plan' | 'progress' | null>(null)
   useSeoMeta({
     title: 'Your Roadmap — Playlist Roadmap Generator',
     description: 'Your personal YouTube playlist study roadmap stored locally in this browser.',
@@ -212,10 +213,12 @@ export function RoadmapPage() {
               const shareUrl = `https://playlist-roadmap-generator.vercel.app/app?url=${encodeURIComponent(roadmap.sourceUrl)}&utm_source=share&utm_medium=roadmap`
               void navigator.clipboard?.writeText(shareUrl)
               trackEvent('share_clicked', { share_type: 'plan_link' })
+              setCopiedType('plan')
+              setTimeout(() => setCopiedType((c) => (c === 'plan' ? null : c)), 2000)
             }}
             className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)] hover:border-[var(--accent)]"
           >
-            Share Plan
+            {copiedType === 'plan' ? 'Copied!' : 'Share Plan'}
           </button>
           <button
             type="button"
@@ -224,10 +227,12 @@ export function RoadmapPage() {
               const text = `Studying "${roadmap.title}" — ${schedule.completionPercentage}% complete (${schedule.streakDays}d streak) with Playlist Roadmap Generator: ${shareUrl}`
               void navigator.clipboard?.writeText(text)
               trackEvent('share_clicked', { share_type: 'progress_summary' })
+              setCopiedType('progress')
+              setTimeout(() => setCopiedType((c) => (c === 'progress' ? null : c)), 2000)
             }}
             className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)] hover:border-[var(--accent)]"
           >
-            Copy Progress
+            {copiedType === 'progress' ? 'Copied!' : 'Copy Progress'}
           </button>
         </div>
 
