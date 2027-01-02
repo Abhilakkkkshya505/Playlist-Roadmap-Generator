@@ -226,6 +226,22 @@ const ROUTES = [
         <p>Turn any YouTube course into a scheduled, day-by-day study plan with playback-speed math and practice assignments.</p>
       </main>`,
   },
+  {
+    route: '/playlist-roadmap-creator',
+    title: 'Playlist Roadmap Creator: Turn YouTube Playlists into Study Plans',
+    description:
+      'Turn any YouTube learning playlist into a structured study plan with phases, practice tasks, and a daily schedule—free for students and self-learners, no account required.',
+    bodyHtml: `
+      <main>
+        <h1>Playlist Roadmap Creator</h1>
+        <p>Built for YouTube learning playlists (not music): paste a course link to get topic phases, practice tasks, and a day-by-day study schedule that adapts to your hours and playback speed.</p>
+        <h2>How It Works in 3 Steps</h2>
+        <ol><li>Paste your public or unlisted YouTube playlist (up to 300 videos).</li><li>Generate phases and hands-on practice assignments.</li><li>Set daily hours and playback speed (1x-2x), track locally in IndexedDB, or export to Google Calendar (.ics).</li></ol>
+        <h2>Worked Example</h2>
+        <p>A 37-video HTML &amp; CSS playlist (12 hours) at 1.25x speed is 9h 36m of video. Adding practice time at 1.5 hours/day gives roughly a 10-day finish date.</p>
+        <p>Free, no account required, open source (MIT). Not affiliated with YouTube or Google.</p>
+      </main>`,
+  },
 ]
 
 for (const item of ROUTES) {

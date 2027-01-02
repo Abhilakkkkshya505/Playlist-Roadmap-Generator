@@ -16,6 +16,7 @@ const NotFoundPage = lazy(() => import('./features/legal/NotFoundPage').then((m)
 const SeoLandingPage = lazy(() => import('./features/marketing/SeoLandingPage').then((m) => ({ default: m.SeoLandingPage })))
 const GuidesIndexPage = lazy(() => import('./features/marketing/GuidesPage').then((m) => ({ default: m.GuidesIndexPage })))
 const GuideDetailPage = lazy(() => import('./features/marketing/GuidesPage').then((m) => ({ default: m.GuideDetailPage })))
+const PlaylistRoadmapCreatorPage = lazy(() => import('./features/marketing/PlaylistRoadmapCreatorPage').then((m) => ({ default: m.PlaylistRoadmapCreatorPage })))
 import { SEO_LANDING_PAGES } from './features/marketing/seoPages'
 
 const queryClient = new QueryClient()
@@ -33,6 +34,7 @@ export default function App() {
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/guides" element={<GuidesIndexPage />} />
             <Route path="/guides/:slug" element={<GuideDetailPage />} />
+            <Route path="/playlist-roadmap-creator" element={<PlaylistRoadmapCreatorPage />} />
             {SEO_LANDING_PAGES.map((cfg) => (
               <Route key={cfg.path} path={cfg.path} element={<SeoLandingPage config={cfg} />} />
             ))}
